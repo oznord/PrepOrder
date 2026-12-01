@@ -1,15 +1,7 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
+using PrepOrder.Views;
 
 namespace PrepOrder
 {
@@ -25,7 +17,17 @@ namespace PrepOrder
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            
+            try
+            {
+                await using SqlConnection connection = await Connexion.OpenConnectionAsync();
+                Authentification authentification = new Authentification();
+                authentification.Show();
+                Close();
+            }
+            catch (SqlException)
+            {
+                ConnectionStatusLabel.Content = "La connexion à la base de données n'a pas fonctionné.";
+            }
         }
     }
 }
