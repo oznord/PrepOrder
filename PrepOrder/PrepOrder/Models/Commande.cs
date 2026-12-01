@@ -17,6 +17,17 @@ namespace PrepOrder.Models
         private int idUtilisateur { get; set; }
         private int idMagasin { get; set; }
 
+        public Commande (int unIdCommande, DateTime uneDateCommande, DateTime uneDateImport, string unNomFichierCsv,
+            DateTime uneDateLivraisonPrevue, int unIdUtilisateur, int unIdMagasin)
+        {
+            this.idCommande = unIdCommande;
+            this.dateCommande = uneDateCommande;
+            this.dateImport = uneDateImport;
+            this.nomFichierCsv = unNomFichierCsv;
+            this.dateLivraisonPrevue = uneDateLivraisonPrevue;
+            this.idUtilisateur = unIdUtilisateur;
+            this.idMagasin = unIdMagasin;
+        }
 
     }
 }
