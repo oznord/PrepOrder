@@ -8,6 +8,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Microsoft.Data.SqlClient;
+using PrepOrder.BDD;
 
 namespace PrepOrder
 {
@@ -19,6 +21,11 @@ namespace PrepOrder
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            
         }
     }
 }
