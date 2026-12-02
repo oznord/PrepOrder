@@ -161,7 +161,7 @@
                 </TextBlock>
             </Grid>
 
-            <Button Content="Se connecter" Style="{StaticResource LoginButtonStyle}" />
+            <Button Content="Se connecter" Style="{StaticResource LoginButtonStyle}" Click="Button_Click" />
         </StackPanel>
 
         <Border Grid.Row="3" Background="#FFF2F3F5">

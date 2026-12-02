@@ -14,9 +14,7 @@ using PrepOrder.BDD;
 
 namespace PrepOrder.Views
 {
-    /// <summary>
-    /// Logique d'interaction pour Authentification.xaml
-    /// </summary>
+
     public partial class Authentification : Window
     {
         public Authentification()
@@ -24,9 +22,9 @@ namespace PrepOrder.Views
             InitializeComponent();
         }
 
-        private async void Authentification_Loaded(object sender, RoutedEventArgs e)
+        private void Authentification_Loaded(object sender, RoutedEventArgs e)
         {
-                await using SqlConnection connection = await Connexion.OpenConnectionAsync();
+                
         }
 
         private void IdentifierTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -41,6 +39,11 @@ namespace PrepOrder.Views
             PasswordPlaceholder.Visibility = tb_mdp.Password == null || tb_mdp.Password == ""
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            
         }
     }
 }
