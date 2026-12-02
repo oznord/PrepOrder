@@ -19,6 +19,7 @@ namespace PrepOrder.Models
         private int idRole { get; set; }
         private int? idZone { get; set; }
 
+        //Constructeur classique
         public Utilisateur(int unIdUtilisateur, string unNom, string unPrenom, string unLogin, 
             string unMdp, bool unActifUtilisateur, int unIdRole, int? unIdZone = null)
         {
@@ -32,7 +33,22 @@ namespace PrepOrder.Models
             this.idZone = unIdZone;
         }
 
+		// Constructeur sans mot de passe
+		public Utilisateur(int unIdUtilisateur, string unNom, string unPrenom,
+			string unLogin, bool unActifUtilisateur, int unIdRole,
+			int? unIdZone = null)
+		{
+			this.idUtilisateur = unIdUtilisateur;
+			this.nom = unNom;
+			this.prenom = unPrenom;
+			this.login = unLogin;
+			this.mdp = string.Empty;
+			this.actifUtilisateur = unActifUtilisateur;
+			this.idRole = unIdRole;
+			this.idZone = unIdZone;
+		}
 
 
-    }
+
+	}
 }

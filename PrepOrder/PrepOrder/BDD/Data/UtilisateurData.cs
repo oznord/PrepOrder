@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Controls.Primitives;
 using Microsoft.Data.SqlClient;
 using PrepOrder.Models;
 
@@ -34,16 +35,15 @@ namespace PrepOrder.BDD.Data
 			while (await reader.ReadAsync(cancellationToken))
 			{
 				Utilisateur utilisateur = new Utilisateur(
-					Convert.ToInt32(reader["idUtilisateur"]),
-					Convert.ToString(reader["nom"]) ?? string.Empty,
-					Convert.ToString(reader["prenom"]) ?? string.Empty,
-					Convert.ToString(reader["login"]) ?? string.Empty,
-					Convert.ToString(reader["mdp"]) ?? string.Empty,
-					Convert.ToBoolean(reader["actifUtilisateur"]),
-					Convert.ToInt32(reader["idRole"]),
-					reader["idZone"] == DBNull.Value
-						? null
-						: Convert.ToInt32(reader["idZone"])
+				Convert.ToInt32(reader["idUtilisateur"]),
+				reader["nom"].ToString(),
+				reader["prenom"].ToString(),
+				reader["login"].ToString(),
+				Convert.ToBoolean(reader["actifUtilisateur"]),
+				Convert.ToInt32(reader["idRole"]),
+				reader["idZone"] == DBNull.Value
+					? null
+					: Convert.ToInt32(reader["idZone"])
 				);
 
 				utilisateurs.Add(utilisateur);
