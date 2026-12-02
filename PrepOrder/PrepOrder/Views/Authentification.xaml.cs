@@ -22,6 +22,14 @@ namespace PrepOrder.Views
             InitializeComponent();
         }
 
+        public void ResetCredentials()
+        {
+            tb_id.Clear();
+            tb_mdp.Clear();
+            IdentifierPlaceholder.Visibility = Visibility.Visible;
+            PasswordPlaceholder.Visibility = Visibility.Visible;
+        }
+
         private void Authentification_Loaded(object sender, RoutedEventArgs e)
         {
                 
@@ -43,7 +51,9 @@ namespace PrepOrder.Views
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            
+            Accueil accueil = new Accueil();
+            accueil.Show();
+            this.Close();
         }
     }
 }
