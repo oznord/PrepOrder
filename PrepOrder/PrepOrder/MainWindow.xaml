@@ -8,9 +8,13 @@
         Title="Connexion à la base de données" Height="250" Width="500"
         Loaded="MainWindow_Loaded">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="17*"/>
+            <ColumnDefinition Width="8*"/>
+        </Grid.ColumnDefinitions>
         <Label x:Name="ConnectionStatusLabel"
                Content="Vérification de la connexion à la base de données..."
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+               HorizontalAlignment="Left"
+               VerticalAlignment="Center" Grid.ColumnSpan="2" Margin="111,0,0,0" />
     </Grid>
 </Window>
