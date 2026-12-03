@@ -1,16 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using PrepOrder.BDD.Data;
+using PrepOrder.Models;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using Microsoft.Data.SqlClient;
-using PrepOrder.BDD;
 
 namespace PrepOrder.Views
 {
@@ -35,7 +26,7 @@ namespace PrepOrder.Views
 
         private void Authentification_Loaded(object sender, RoutedEventArgs e)
         {
-                
+
         }
 
         private void IdentifierTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -63,9 +54,43 @@ namespace PrepOrder.Views
 
             // Vérification des identifiants de l'utilisateur et ouverture de la fenêtre d'accueil si les identifiants sont corrects
 
-            Accueil accueil = new Accueil();
-            accueil.Show();
-            this.Close();
+            UtilisateurData utilisateurData = new UtilisateurData();
+            List<Utilisateur> listUtil = new List<Utilisateur>();
+
+            listUtil = utilisateurData.GetAllUtilisateursAsync().Result;
+
+            
+            bool trouve = false;
+            int i = 0;
+
+            while (!trouve && i < listUtil.Count)
+            {
+                if (listUtil[i] != null && listUtil[i].login.get() == tb_id.Text && listUtil[i].mdp == tb_mdp.Password)
+                {
+                    trouve = true;
+                }
+                else
+                {
+                    i++;
+                }
+
+            }
+
+
+            if (listUtil)
+            {
+                Accueil accueil = new Accueil();
+                accueil.Show();
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show("Identifiant ou mot de passe incorrect.");
+                ResetCredentials();
+            }
+
+
+
         }
     }
 }
