@@ -13,4 +13,8 @@
     <Resource Include="Assets\logo_Inter.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="BDD\Procedures\" />
+  </ItemGroup>
+
 </Project>
