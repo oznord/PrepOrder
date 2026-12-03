@@ -12,6 +12,9 @@ namespace PrepOrder.Views
         public Accueil()
         {
             InitializeComponent();
+
+            // Récupération de la date du jour en français, avec la bonne mise en forme
+
             CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
             string today = DateTime.Today.ToString("dddd d MMMM yyyy", frenchCulture);
             DateDuJourText.Text = char.ToUpper(today[0], frenchCulture) + today[1..];
@@ -20,6 +23,9 @@ namespace PrepOrder.Views
 
         private async void Accueil_Loaded(object sender, RoutedEventArgs e)
         {
+
+            // Vérification de la connexion à la base de données, purement esthétique
+
             try
             {
                 await using SqlConnection connection = await Connexion.OpenConnectionAsync();
@@ -37,6 +43,9 @@ namespace PrepOrder.Views
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
+
+            // Déconnexion de l'utilisateur et retour à la fenêtre d'authentification
+
             Authentification authentification = new Authentification();
             authentification.ResetCredentials();
             authentification.Show();
