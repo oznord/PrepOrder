@@ -1,13 +1,15 @@
-﻿using PrepOrder.BDD.Data;
-using PrepOrder.Models;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Data.SqlClient;
+using PrepOrder.BDD.Data;
+using PrepOrder.Models;
 
 namespace PrepOrder.Views
 {
-
     public partial class Authentification : Window
     {
+        private readonly UtilisateurData _utilisateurData = new UtilisateurData();
+
         public Authentification()
         {
             InitializeComponent();
@@ -15,9 +17,6 @@ namespace PrepOrder.Views
 
         public void ResetCredentials()
         {
-
-            // Réinitialisation des champs d'identifiant et de mot de passe, ainsi que de la visibilité des placeholders
-
             tb_id.Clear();
             tb_mdp.Clear();
             IdentifierPlaceholder.Visibility = Visibility.Visible;
@@ -26,71 +25,96 @@ namespace PrepOrder.Views
 
         private void Authentification_Loaded(object sender, RoutedEventArgs e)
         {
-
         }
 
         private void IdentifierTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-
-            // Gestion de la visibilité du placeholder de l'identifiant en fonction de la saisie de l'utilisateur
-
-            IdentifierPlaceholder.Visibility = tb_id.Text == null || tb_id.Text == ""
+            IdentifierPlaceholder.Visibility = string.IsNullOrWhiteSpace(tb_id.Text)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
-
-            // Gestion de la visibilité du placeholder du mot de passe en fonction de la saisie de l'utilisateur
-
-            PasswordPlaceholder.Visibility = tb_mdp.Password == null || tb_mdp.Password == ""
+            PasswordPlaceholder.Visibility = string.IsNullOrEmpty(tb_mdp.Password)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private async void Button_Click(object sender, RoutedEventArgs e)
         {
+            Button loginButton = (Button)sender;
+            loginButton.IsEnabled = false;
 
-            // Vérification des identifiants de l'utilisateur et ouverture de la fenêtre d'accueil si les identifiants sont corrects
-
-            UtilisateurData utilisateurData = new UtilisateurData();
-            List<Utilisateur> listUtil = new List<Utilisateur>();
-
-            listUtil = utilisateurData.GetAllUtilisateursAsync().Result;
-
-            
-            bool trouve = false;
-            int i = 0;
-
-            while (!trouve && i < listUtil.Count)
+            try
             {
-                if (listUtil[i] != null && listUtil[i].login.get() == tb_id.Text && listUtil[i].mdp == tb_mdp.Password)
+                string login = tb_id.Text.Trim();
+                string motDePasse = tb_mdp.Password;
+
+                if (string.IsNullOrWhiteSpace(login) || string.IsNullOrEmpty(motDePasse))
                 {
-                    trouve = true;
+                    MessageBox.Show("Saisissez votre identifiant et votre mot de passe.",
+                        "Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else
                 {
-                    i++;
+                    (int IdUtilisateur, string HashMotDePasse)? identifiants =
+                        await _utilisateurData.GetIdentifiantsAsync(login);
+
+                    if (identifiants is null)
+                    {
+                        tb_mdp.Clear();
+                        MessageBox.Show("Identifiant ou mot de passe incorrect.",
+                            "Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                    else
+                    {
+                        bool motDePasseValide = BCrypt.Net.BCrypt.Verify(
+                            motDePasse, identifiants.Value.HashMotDePasse);
+                        motDePasse = string.Empty;
+                        tb_mdp.Clear();
+
+                        if (!motDePasseValide)
+                        {
+                            MessageBox.Show("Identifiant ou mot de passe incorrect.",
+                                "Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }
+                        else
+                        {
+                            Utilisateur? utilisateur = await _utilisateurData.GetUtilisateurAuthentifieAsync(
+                                identifiants.Value.IdUtilisateur, login);
+
+                            if (utilisateur is null)
+                            {
+                                MessageBox.Show("Les informations du compte n'ont pas pu être récupérées.",
+                                    "Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            }
+                            else
+                            {
+                                Accueil accueil = new Accueil(utilisateur);
+                                accueil.Show();
+                                Close();
+                            }
+                        }
+                    }
                 }
-
             }
-
-
-            if (listUtil)
+            catch (SqlException)
             {
-                Accueil accueil = new Accueil();
-                accueil.Show();
-                this.Close();
+                tb_mdp.Clear();
+                MessageBox.Show("Impossible de communiquer avec la base de données.",
+                    "Erreur de connexion", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            else
+            catch (BCrypt.Net.SaltParseException)
             {
-                MessageBox.Show("Identifiant ou mot de passe incorrect.");
-                ResetCredentials();
+                tb_mdp.Clear();
+                MessageBox.Show("Le hash du mot de passe du compte est invalide.",
+                    "Erreur d'authentification", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-
-
+            finally
+            {
+                loginButton.IsEnabled = true;
+            }
         }
     }
 }
