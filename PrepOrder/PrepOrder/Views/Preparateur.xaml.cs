@@ -1,4 +1,6 @@
-﻿using System;
+﻿using PrepOrder.BDD.Data;
+using PrepOrder.Models;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -74,5 +76,44 @@ namespace PrepOrder.Views
             public string Quantite { get; init; } = string.Empty;
             public string Controle { get; init; } = string.Empty;
         }
+
+        //Fonction qui va récupérer les commandes à afficher
+        private void ChargerCommandes()
+        {
+            //Récupération des commandes
+            CommandeData commandeData = new CommandeData();
+            List<Commande> commandesData =
+                await commandeData.GetAllCommandesAsync();
+
+            // On vide la collection avant de la remplir
+            Commandes.Clear();
+
+            foreach (Commande commande in commandesData)
+            {
+                Commandes.Add(new CommandePresentation
+                {
+                    NumeroCommande = commande.IdCommande.ToString(),
+                    HeureDepart = commande.DateLivraisonPrevue.ToString("HH:mm")
+                });
+            }
+
+
+
+
+            // Appeler CommandeData pour récupérer les commandes
+
+
+            // Parcourir les commandes récupérées
+
+            // Transformer chaque commande en CommandePresentation
+
+            // Ajouter les commandes dans ObservableCollection
+        }
+
+
+
+
+
+
     }
 }

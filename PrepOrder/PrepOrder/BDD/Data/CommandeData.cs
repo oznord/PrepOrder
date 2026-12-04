@@ -16,17 +16,21 @@ namespace PrepOrder.BDD.Data
         {
             List<Commande> elements = new List<Commande>();
 
+            //Connexion à la base de données
             await using SqlConnection connection =
                 await Connexion.OpenConnectionAsync(cancellationToken);
 
+            //Préparation de la procédure stockée
             await using SqlCommand command =
                 new SqlCommand("PRC_GET_COMMANDE", connection);
 
             command.CommandType = CommandType.StoredProcedure;
 
+            //Exécution de la procédure stockée
             await using SqlDataReader reader =
                 await command.ExecuteReaderAsync(cancellationToken);
 
+            //Lecture des résultats
             while (await reader.ReadAsync(cancellationToken))
             {
                 Commande element = new Commande(
