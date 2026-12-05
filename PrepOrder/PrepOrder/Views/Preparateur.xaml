@@ -2,12 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ITM Logistique — Gestion des opérations"
-        Width="1140"
-        Height="720"
-        MinWidth="1000"
-        MinHeight="650"
+        Width="1140" Height="720" MinWidth="1000" MinHeight="650"
         WindowStartupLocation="CenterScreen"
-        Background="#FFF1F2F4">
+        Background="#FFF1F2F4"
+        Loaded="Preparateur_Loaded">
 
     <!-- Ressources communes : couleurs et styles -->
     <Window.Resources>

@@ -45,7 +45,14 @@ namespace PrepOrder.Views
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
+            DashboardContent.Visibility = Visibility.Visible;
+        }
 
+        private void PreparateurButton_Click(object sender, RoutedEventArgs e)
+        {
+            Preparateur preparateur = new Preparateur();
+            preparateur.Show();
+            Close();
         }
     }
 }

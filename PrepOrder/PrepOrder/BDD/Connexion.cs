@@ -6,9 +6,9 @@ namespace PrepOrder.BDD
     {
         private const string ConnectionStringEnvironmentVariable = "PREORDER_SQLSERVER_CONNECTION_STRING";
         private const string DefaultConnectionString =
-            "Server=localhost;Database=prepOrder;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+			"Server=localhost\\MSSQLSERVER01;Database=prepOrder;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
 
-        public static SqlConnection CreateConnection()
+		public static SqlConnection CreateConnection()
         {
             string connectionString = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable)
                 ?? DefaultConnectionString;

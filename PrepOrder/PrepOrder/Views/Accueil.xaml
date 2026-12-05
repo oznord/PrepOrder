@@ -147,7 +147,7 @@
                         <Button Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="▦" FontSize="13"/><TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button x:Name="btnPreparateur" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45">
+                        <Button x:Name="btnPreparateur" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⬡" FontSize="13"/><TextBlock Grid.Column="1" Text="Préparateur de commandes" TextWrapping="Wrap" VerticalAlignment="Center"/></Grid>
                         </Button>
                         <Button Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0">
@@ -171,7 +171,7 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Column="1" Margin="20,0,20,0">
+            <Grid x:Name="DashboardContent" Grid.Column="1" Margin="20,0,20,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="30" />
                     <RowDefinition Height="78" />

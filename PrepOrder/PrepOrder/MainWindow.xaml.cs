@@ -29,5 +29,21 @@ namespace PrepOrder
                 ConnectionStatusLabel.Content = "La connexion à la base de données n'a pas fonctionné.";
             }
         }
-    }
+
+		private void Button_Click(
+			object sender,
+			RoutedEventArgs e)
+		{
+            // Action du bouton Accueil
+            return;
+		}
+
+		private void LogoutButton_Click(
+			object sender,
+			RoutedEventArgs e)
+		{
+			// Fermer l'application
+			Application.Current.Shutdown();
+		}
+	}
 }
