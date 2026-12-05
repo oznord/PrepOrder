@@ -312,9 +312,14 @@
                     <RowDefinition Height="12" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="223" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
                 <!-- TITRE DE LA PAGE -->
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0" Grid.ColumnSpan="3">
                     <TextBlock Text="Tableau de bord du préparateur"
                                FontSize="20"
                                FontWeight="SemiBold"
@@ -336,7 +341,7 @@
                 </Grid>
 
                 <!-- RÉSUMÉ DE LA COMMANDE SÉLECTIONNÉE -->
-                <Border Grid.Row="1" Style="{StaticResource Panel}">
+                <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Panel}">
                     <Grid Margin="12,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -401,7 +406,7 @@
                 </Border>
 
                 <!-- PARTIE CENTRALE : LISTE À GAUCHE ET PRÉLÈVEMENT À DROITE -->
-                <Grid Grid.Row="3">
+                <Grid Grid.Row="3" Grid.RowSpan="3" Grid.ColumnSpan="3">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="223" />
                         <ColumnDefinition Width="12" />
@@ -512,7 +517,7 @@
                     </Border>
 
                     <!-- DÉTAIL DE LA COMMANDE SÉLECTIONNÉE -->
-                    <Border Grid.Column="2" Style="{StaticResource Panel}">
+                    <Border Grid.Column="2" Height="244" Style="{StaticResource Panel}">
                         <Grid Margin="14,10">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="26" />
@@ -639,7 +644,7 @@
                 </Grid>
 
                 <!-- HISTORIQUE DES PRÉLÈVEMENTS ET ACTIONS -->
-                <Grid Grid.Row="5">
+                <Grid Grid.Row="5" Grid.Column="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="45" />
