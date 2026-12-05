@@ -78,7 +78,7 @@ namespace PrepOrder.Views
         }
 
         //Fonction qui va récupérer les commandes à afficher
-        private void ChargerCommandes()
+        private async Task ChargerCommandes()
         {
             //Récupération des commandes
             CommandeData commandeData = new CommandeData();
@@ -92,22 +92,11 @@ namespace PrepOrder.Views
             {
                 Commandes.Add(new CommandePresentation
                 {
-                    NumeroCommande = commande.IdCommande.ToString(),
-                    HeureDepart = commande.DateLivraisonPrevue.ToString("HH:mm")
+                    NumeroCommande = commande.getIdCommande().ToString(),
+                    HeureDepart = commande.getDateLivraisonPrevue().ToString("HH:mm")
                 });
             }
 
-
-
-
-            // Appeler CommandeData pour récupérer les commandes
-
-
-            // Parcourir les commandes récupérées
-
-            // Transformer chaque commande en CommandePresentation
-
-            // Ajouter les commandes dans ObservableCollection
         }
 
 
