@@ -26,10 +26,12 @@ namespace PrepOrder.Views
 	public partial class Preparateur : Window, INotifyPropertyChanged
 	{
 		private CommandePresentation? _commandeSelectionnee;
+		private int? _idUtilisateurConnecte;
 
-		public Preparateur()
+		public Preparateur(int? utilisateurConnecte)
 		{
 			InitializeComponent();
+			_idUtilisateurConnecte = utilisateurConnecte;
 			DataContext = this;
 		}
 
