@@ -143,5 +143,25 @@ namespace PrepOrder.BDD.Data
 
 			return elements;
 		}
+		
+		//Validation du prélèvement (quantité préparée) (page Preparateur)
+		public async Task ValiderPrelevementAsync(
+			int idBon, int idProduit, int quantite,
+			CancellationToken cancellationToken = default)
+		{
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync(cancellationToken);
+
+			await using SqlCommand command =
+				new SqlCommand("PRC_VALIDER_PRELEVEMENT", connection);
+
+			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@idBon", SqlDbType.Int).Value = idBon;
+			command.Parameters.Add("@idProduit", SqlDbType.Int).Value = idProduit;
+			command.Parameters.Add("@quantite", SqlDbType.Int).Value = quantite;
+
+			await command.ExecuteNonQueryAsync(cancellationToken);
+		}
+
 	}
 }

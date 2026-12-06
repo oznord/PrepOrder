@@ -768,12 +768,13 @@
                                 VerticalAlignment="Center" />
 
 						<Button Content="Valider le picking  F8"
-                                Style="{StaticResource SmallButton}"
-                                Width="270"
-                                Height="30"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                IsEnabled="False" />
+							Style="{StaticResource SmallButton}"
+							Width="270"
+							Height="30"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Center"
+							IsEnabled="{Binding CommandeSelectionnee.PeutValider}"
+							Click="btnValider_Click" />
 					</Grid>
 				</Grid>
 			</Grid>

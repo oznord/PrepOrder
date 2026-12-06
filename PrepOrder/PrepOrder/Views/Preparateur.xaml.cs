@@ -106,6 +106,7 @@ namespace PrepOrder.Views
 			public string MessageScan { get; private set; } = string.Empty;
 			public int QuantitePrelevee { get; private set; }
 			public int QuantiteMax { get; private set; }
+			public bool PeutValider => LigneEnCours != null && QuantitePrelevee > 0;
 
 			// internal : DetailCommande est une classe internal
 			internal List<DetailCommande> Validees { get; private set; } = new();
@@ -130,6 +131,7 @@ namespace PrepOrder.Views
 				QuantitePrelevee = nouvelle;
 				//On prévient l'interface graphique du changement
 				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuantitePrelevee)));
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PeutValider)));
 			}
 
 
@@ -293,6 +295,38 @@ namespace PrepOrder.Views
 			}
 
 			txtCodeBarres.Clear();
+		}
+
+		//Action du bouton "Valider le prélèvement"
+		private async void btnValider_Click(object sender, RoutedEventArgs e)
+		{
+			if (CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne ||
+				CommandeSelectionnee.QuantitePrelevee <= 0)
+			{
+				return;
+			}
+
+			try
+			{
+				CommandeData commandeData = new CommandeData();
+				await commandeData.ValiderPrelevementAsync(
+					ligne.IdBon, ligne.IdProduit, CommandeSelectionnee.QuantitePrelevee);
+
+				// On recharge le détail : la ligne suivante s'affiche
+				await ChargerDetailAsync(CommandeSelectionnee);
+				MessageBox.Show("Prélèvement enregistré.", "Validation",
+					MessageBoxButton.OK,
+					MessageBoxImage.Information);
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible d'enregistrer le prélèvement.\n\n{exception.Message}",
+					"Erreur de validation",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error
+				);
+			}
 		}
 
 
