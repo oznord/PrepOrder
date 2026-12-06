@@ -15,6 +15,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Threading.Tasks;
+using System.Linq;
+using PrepOrder.DTO;
 
 namespace PrepOrder.Views
 {
@@ -41,43 +43,95 @@ namespace PrepOrder.Views
 
         public ObservableCollection<PrelevementPresentation> DerniersPrelevements { get; } = new();
 
-        //On regarde quelle commande est sélectionnée pour afficher les informations propres à celle-ci
-        public CommandePresentation? CommandeSelectionnee
-        {
-            get => _commandeSelectionnee;
-            set
-            {
-                if (ReferenceEquals(_commandeSelectionnee, value))
-                {
-                    return;
-                }
+		//On regarde quelle commande est sélectionnée pour afficher les informations propres à celle-ci
+		public CommandePresentation? CommandeSelectionnee
+		{
+			get => _commandeSelectionnee;
+			set
+			{
+				if (ReferenceEquals(_commandeSelectionnee, value))
+				{
+					return;
+				}
 
-                _commandeSelectionnee = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
-            }
-        }
+				_commandeSelectionnee = value;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+				DerniersPrelevements.Clear();
 
-        public sealed class CommandePresentation
-        {
-            public string NumeroCommande { get; init; } = string.Empty;
-            public string HeureDepart { get; init; } = string.Empty;
-            public string Magasin { get; init; } = string.Empty;
-            public string ProgressionTexte { get; init; } = string.Empty;
-            public string LigneEnCoursTexte { get; init; } = string.Empty;
-            public string Emplacement { get; init; } = string.Empty;
-            public string EmplacementDescription { get; init; } = string.Empty;
-            public string ArticleReference { get; init; } = string.Empty;
-            public string ArticleNom { get; init; } = string.Empty;
-            public string ArticleDescription { get; init; } = string.Empty;
-            public string CodeBarresTexte { get; init; } = string.Empty;
-            public string QuantitePreleveeTexte { get; init; } = string.Empty;
-            public string QuantiteTotaleTexte { get; init; } = string.Empty;
-            public string MessageScan { get; init; } = string.Empty;
-        }
+				if (value != null)
+				{
+					_ = ChargerDetailAsync(value);
+				}
+			}
+		}
 
-        public sealed class PrelevementPresentation
+		public event PropertyChangedEventHandler? PropertyChanged;
+
+		public sealed class CommandePresentation : INotifyPropertyChanged
+		{
+			public event PropertyChangedEventHandler? PropertyChanged;
+
+			// Données connues dès le chargement de la liste
+			public int IdCommande { get; init; }
+			public string NumeroCommande { get; init; } = string.Empty;
+			public string HeureDepart { get; init; } = string.Empty;
+			public string Magasin { get; init; } = string.Empty;
+
+			// Données remplies au clic sur la commande
+			public string ProgressionTexte { get; private set; } = string.Empty;
+			public string LigneEnCoursTexte { get; private set; } = string.Empty;
+			public string Emplacement { get; private set; } = string.Empty;
+			public string EmplacementDescription { get; private set; } = string.Empty;
+			public string ArticleReference { get; private set; } = string.Empty;
+			public string ArticleNom { get; private set; } = string.Empty;
+			public string ArticleDescription { get; private set; } = string.Empty;
+			public string CodeBarresTexte { get; private set; } = "Scanner ou saisir le code EAN...";
+			public string QuantitePreleveeTexte { get; private set; } = string.Empty;
+			public string QuantiteTotaleTexte { get; private set; } = string.Empty;
+			public string MessageScan { get; private set; } = string.Empty;
+
+			// internal : DetailCommande est une classe internal
+			internal List<DetailCommande> Validees { get; private set; } = new();
+
+			internal void AppliquerDetail(List<DetailCommande> lignes)
+			{
+				// Une ligne est validée si elle a été préparée (à adapter à ta règle)
+				Validees = lignes.Where(l => l.QuantitePreparee > 0).ToList();
+				DetailCommande? prochaine = lignes.FirstOrDefault(l => l.QuantitePreparee == 0);
+
+				ProgressionTexte = $"{Validees.Count} / {lignes.Count} lignes validées";
+
+				if (prochaine != null)
+				{
+					LigneEnCoursTexte = $"Ligne {Validees.Count + 1} sur {lignes.Count} · À prélever";
+					Emplacement = prochaine.CodeEmplacement;
+					EmplacementDescription =
+						$"Allée {prochaine.NumeroAllee} / Étage {prochaine.Etage} / Emplacement {prochaine.NumeroEmplacement}";
+					ArticleReference = prochaine.IdProduit.ToString();
+					ArticleNom = prochaine.NomProduit;
+					QuantitePreleveeTexte = prochaine.QuantiteDemandee.ToString();
+					QuantiteTotaleTexte = prochaine.QuantiteDemandee.ToString();
+					MessageScan = "En attente du scan de l'article. La validation sera disponible après contrôle.";
+				}
+				else
+				{
+					LigneEnCoursTexte = "Terminé";
+					Emplacement = "—";
+					EmplacementDescription = string.Empty;
+					ArticleReference = string.Empty;
+					ArticleNom = string.Empty;
+					QuantitePreleveeTexte = string.Empty;
+					QuantiteTotaleTexte = string.Empty;
+					MessageScan = "Toutes les lignes de cette commande sont validées.";
+				}
+
+				// Chaîne vide = « toutes les propriétés ont changé »
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+			}
+		}
+
+		public sealed class PrelevementPresentation
         {
             public string Heure { get; init; } = string.Empty;
             public string Article { get; init; } = string.Empty;
@@ -117,10 +171,50 @@ namespace PrepOrder.Views
 			}
 		}
 
+		public async Task ChargerDetailAsync(CommandePresentation commande)
+		{
+			try
+			{
+				CommandeData commandeData = new CommandeData();
+				List<DetailCommande> lignes =
+					await commandeData.GetDetailCommandeAsync(commande.IdCommande);
+
+				commande.AppliquerDetail(lignes);
+
+				// L'utilisateur a peut-être cliqué sur une autre commande pendant le chargement
+				if (!ReferenceEquals(commande, CommandeSelectionnee))
+				{
+					return;
+				}
+
+				DerniersPrelevements.Clear();
+
+				// 3 dernières lignes validées, la plus récente en premier
+				foreach (DetailCommande ligne in Enumerable.Reverse(commande.Validees.TakeLast(3)))
+				{
+					DerniersPrelevements.Add(new PrelevementPresentation
+					{
+						Heure = "—",
+						Article = ligne.NomProduit,
+						Emplacement = ligne.CodeEmplacement,
+						Quantite = $"{ligne.QuantitePreparee} colis",
+						Controle = ligne.QuantitePreparee == ligne.QuantiteDemandee ? "Conforme" : "Écart"
+					});
+				}
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer le détail de la commande.\n\n{exception.Message}",
+					"Erreur de chargement du détail",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
+		}
 
 
 
 
 
-    }
+	}
 }
