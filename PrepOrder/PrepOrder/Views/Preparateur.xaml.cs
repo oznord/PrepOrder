@@ -75,10 +75,14 @@ namespace PrepOrder.Views
 			public event PropertyChangedEventHandler? PropertyChanged;
 
 			// Données connues dès le chargement de la liste
+			// Données connues dès le chargement de la liste
 			public int IdCommande { get; init; }
 			public string NumeroCommande { get; init; } = string.Empty;
 			public string HeureDepart { get; init; } = string.Empty;
 			public string Magasin { get; init; } = string.Empty;
+			public int IdBon { get; init; }
+			public int IdStatut { get; init; }
+			public string Statut { get; init; } = string.Empty;
 
 			// Données remplies au clic sur la commande
 			public string ProgressionTexte { get; private set; } = string.Empty;
@@ -158,18 +162,22 @@ namespace PrepOrder.Views
 			try
 			{
 				CommandeData commandeData = new CommandeData();
-				List<Commande> commandesData =
-					await commandeData.GetAllCommandesAsync();
+				List<CommandeAssignee> commandesData =
+					await commandeData.GetCommandesUtilisateurAsync((int)_idUtilisateurConnecte);
 
 				Commandes.Clear();
 
-				foreach (Commande commande in commandesData)
+				foreach (CommandeAssignee commande in commandesData)
 				{
 					Commandes.Add(new CommandePresentation
 					{
-						IdCommande = commande.getIdCommande(),
-						NumeroCommande = commande.getIdCommande().ToString(),
-						HeureDepart = commande.getDateLivraisonPrevue().ToString("HH:mm")
+						IdCommande = commande.IdCommande,
+						NumeroCommande = commande.IdCommande.ToString(),
+						HeureDepart = commande.DateLivraisonPrevue?.ToString("dd/MM") ?? "—",
+						Magasin = commande.Ville,
+						IdBon = commande.IdBon,
+						IdStatut = commande.IdStatut,
+						Statut = commande.LibelleStatut
 					});
 				}
 

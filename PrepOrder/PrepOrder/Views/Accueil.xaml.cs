@@ -90,7 +90,7 @@ namespace PrepOrder.Views
 
         private void PreparateurButton_Click(object sender, RoutedEventArgs e)
         {
-            Preparateur preparateur = new Preparateur();
+            Preparateur preparateur = new Preparateur(_utilisateurConnecte.IdUtilisateur);
             preparateur.Show();
             Close();
         }

@@ -12,6 +12,7 @@ namespace PrepOrder.BDD.Data
 {
 	internal class CommandeData
 	{
+		//Récupération de toutes les commandes
 		public async Task<List<Commande>> GetAllCommandesAsync(
 			CancellationToken cancellationToken = default)
 		{
@@ -50,6 +51,7 @@ namespace PrepOrder.BDD.Data
 			return elements;
 		}
 
+		//Récupération du détail de la commande sélectionnée (Page Préparateur)
 		public async Task<List<DetailCommande>> GetDetailCommandeAsync(
 			int idCommande,
 			CancellationToken cancellationToken = default)
@@ -88,6 +90,50 @@ namespace PrepOrder.BDD.Data
 					Convert.ToInt32(reader["etage"]),
 					Convert.ToInt32(reader["numeroEmplacement"]),
 					Convert.ToString(reader["codeEmplacement"]) ?? string.Empty
+				);
+
+				elements.Add(element);
+			}
+
+			return elements;
+		}
+
+		//Récupération des commandes du préparateur connecté (Page Préparateur)
+		public async Task<List<CommandeAssignee>> GetCommandesUtilisateurAsync(
+			int idUtilisateur,
+			CancellationToken cancellationToken = default)
+		{
+			List<CommandeAssignee> elements = new List<CommandeAssignee>();
+
+			//Connexion à la base de données
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync(cancellationToken);
+
+			//Préparation de la procédure stockée
+			await using SqlCommand command =
+				new SqlCommand("PRC_GET_COMMANDE_UTILISATEUR", connection);
+
+			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@idUtilisateur", SqlDbType.Int).Value = idUtilisateur;
+
+			//Exécution de la procédure stockée
+			await using SqlDataReader reader =
+				await command.ExecuteReaderAsync(cancellationToken);
+
+			//Lecture des résultats
+			while (await reader.ReadAsync(cancellationToken))
+			{
+				CommandeAssignee element = new CommandeAssignee(
+					Convert.ToInt32(reader["idCommande"]),
+					reader["dateLivraisonPrevue"] == DBNull.Value
+						? (DateTime?)null
+						: Convert.ToDateTime(reader["dateLivraisonPrevue"]),
+					Convert.ToInt32(reader["idMagasin"]),
+					Convert.ToString(reader["nomMagasin"]) ?? string.Empty,
+					Convert.ToString(reader["ville"]) ?? string.Empty,
+					Convert.ToInt32(reader["idBon"]),
+					Convert.ToInt32(reader["idStatut"]),
+					Convert.ToString(reader["libelleStatut"]) ?? string.Empty
 				);
 
 				elements.Add(element);
