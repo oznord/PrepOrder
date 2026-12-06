@@ -68,6 +68,16 @@ namespace PrepOrder.Views
 			}
 		}
 
+		private void btnMoins_Click(object sender, RoutedEventArgs e)
+		{
+			CommandeSelectionnee?.ChangerQuantite(-1);
+		}
+
+		private void btnPlus_Click(object sender, RoutedEventArgs e)
+		{
+			CommandeSelectionnee?.ChangerQuantite(1);
+		}
+
 		public event PropertyChangedEventHandler? PropertyChanged;
 
 		public sealed class CommandePresentation : INotifyPropertyChanged
@@ -93,13 +103,34 @@ namespace PrepOrder.Views
 			public string ArticleNom { get; private set; } = string.Empty;
 			public string ArticleDescription { get; private set; } = string.Empty;
 			public string CodeBarresTexte { get; private set; } = "Scanner ou saisir le code EAN...";
-			public string QuantitePreleveeTexte { get; private set; } = string.Empty;
-			public string QuantiteTotaleTexte { get; private set; } = string.Empty;
 			public string MessageScan { get; private set; } = string.Empty;
+			public int QuantitePrelevee { get; private set; }
+			public int QuantiteMax { get; private set; }
 
 			// internal : DetailCommande est une classe internal
 			internal List<DetailCommande> Validees { get; private set; } = new();
 			internal DetailCommande? LigneEnCours { get; private set; }
+
+			//Modifier la quantité prélevée
+			internal void ChangerQuantite(int delta)
+			{
+				if (LigneEnCours == null)
+				{
+					return;
+				}
+
+				// La quantité reste entre 0 et la quantité demandée
+				int nouvelle = Math.Clamp(QuantitePrelevee + delta, 0, QuantiteMax);
+
+				if (nouvelle == QuantitePrelevee)
+				{
+					return;
+				}
+
+				QuantitePrelevee = nouvelle;
+				//On prévient l'interface graphique du changement
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuantitePrelevee)));
+			}
 
 
 			internal void DefinirMessageScan(string message)
@@ -127,8 +158,6 @@ namespace PrepOrder.Views
 						$"Allée {prochaine.NumeroAllee} / Étage {prochaine.Etage} / Emplacement {prochaine.NumeroEmplacement}";
 					ArticleReference = prochaine.IdProduit.ToString();
 					ArticleNom = prochaine.NomProduit;
-					QuantitePreleveeTexte = prochaine.QuantiteDemandee.ToString();
-					QuantiteTotaleTexte = prochaine.QuantiteDemandee.ToString();
 					MessageScan = "En attente du scan de l'article. La validation sera disponible après contrôle.";
 				}
 				else
@@ -138,8 +167,6 @@ namespace PrepOrder.Views
 					EmplacementDescription = string.Empty;
 					ArticleReference = string.Empty;
 					ArticleNom = string.Empty;
-					QuantitePreleveeTexte = string.Empty;
-					QuantiteTotaleTexte = string.Empty;
 					MessageScan = "Toutes les lignes de cette commande sont validées.";
 				}
 
@@ -199,7 +226,7 @@ namespace PrepOrder.Views
 			{
 				CommandeData commandeData = new CommandeData();
 				List<DetailCommande> lignes =
-					await commandeData.GetDetailCommandeAsync(commande.IdCommande);
+					await commandeData.GetDetailCommandeAsync(commande.IdCommande, (int)_idUtilisateurConnecte);
 
 				commande.AppliquerDetail(lignes);
 				txtCodeBarres.Clear();

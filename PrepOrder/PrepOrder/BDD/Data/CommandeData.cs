@@ -54,6 +54,7 @@ namespace PrepOrder.BDD.Data
 		//Récupération du détail de la commande sélectionnée (Page Préparateur)
 		public async Task<List<DetailCommande>> GetDetailCommandeAsync(
 			int idCommande,
+			int idUtilisateur,
 			CancellationToken cancellationToken = default)
 		{
 			List<DetailCommande> elements = new List<DetailCommande>();
@@ -68,6 +69,7 @@ namespace PrepOrder.BDD.Data
 
 			command.CommandType = CommandType.StoredProcedure;
 			command.Parameters.Add("@idCommande", SqlDbType.Int).Value = idCommande;
+			command.Parameters.Add("@idUtilisateur", SqlDbType.Int).Value = idUtilisateur;
 
 			//Exécution de la procédure stockée
 			await using SqlDataReader reader =
