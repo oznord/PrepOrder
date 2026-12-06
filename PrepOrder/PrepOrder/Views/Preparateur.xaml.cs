@@ -107,6 +107,7 @@ namespace PrepOrder.Views
 			public int QuantitePrelevee { get; private set; }
 			public int QuantiteMax { get; private set; }
 			public bool PeutValider => LigneEnCours != null && QuantitePrelevee > 0;
+			public bool PeutSignaler => LigneEnCours != null;		//variable déterminant si on peut faire un signalement
 
 			// internal : DetailCommande est une classe internal
 			internal List<DetailCommande> Validees { get; private set; } = new();
@@ -326,6 +327,59 @@ namespace PrepOrder.Views
 					MessageBoxButton.OK,
 					MessageBoxImage.Error
 				);
+			}
+		}
+
+		//Action du bouton "Signaler une rupture"
+		private async void btnSignaler_Click(object sender, RoutedEventArgs e)
+		{
+			//On évite les erreurs de type NullReferenceException
+			if (CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne ||
+				_idUtilisateurConnecte is not int idUtilisateur)
+			{
+				return;
+			}
+
+			SignalementWindow fenetre =
+				new SignalementWindow($"{ligne.NomProduit} · {ligne.CodeEmplacement}")
+				{
+					Owner = this
+				};
+
+			if (fenetre.ShowDialog() != true)
+			{
+				return;
+			}
+
+			try
+			{
+				CommandeData commandeData = new CommandeData();
+				await commandeData.AjouterSignalementAsync(
+					ligne.IdBon, ligne.IdProduit, idUtilisateur,
+					fenetre.TypeProbleme, fenetre.Commentaire);
+
+				// Message de validation (affiché seulement si l'enregistrement a réussi)
+				string confirmation = fenetre.TypeProbleme == "Manquant"
+					? "Rupture signalée. Le cariste a été prévenu."
+					: "Signalement enregistré.";
+
+				MessageBox.Show(confirmation, "Signalement",
+					MessageBoxButton.OK,
+					MessageBoxImage.Information);
+			}
+			catch (SqlException exception) when (exception.Number == 2627 || exception.Number == 2601)
+			{
+				MessageBox.Show("Cette ligne a déjà été signalée.", "Signalement existant",
+					MessageBoxButton.OK,
+					MessageBoxImage.Information);
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible d'enregistrer le signalement.\n\n{exception.Message}",
+					"Erreur de signalement",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
 			}
 		}
 

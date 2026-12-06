@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
 using PrepOrder.DTO;
@@ -159,6 +160,30 @@ namespace PrepOrder.BDD.Data
 			command.Parameters.Add("@idBon", SqlDbType.Int).Value = idBon;
 			command.Parameters.Add("@idProduit", SqlDbType.Int).Value = idProduit;
 			command.Parameters.Add("@quantite", SqlDbType.Int).Value = quantite;
+
+			await command.ExecuteNonQueryAsync(cancellationToken);
+		}
+
+		//On veut réaliser un signalement grâce à la procédure PRC_AJOUT_SIGNALEMENT
+		//et grâce aux paramètres d'entrées correspondant aux champs du signalement
+		public async Task AjouterSignalementAsync(
+			int idBon, int idProduit, int idUtilisateur,
+			string typeProbleme, string? commentaire,
+			CancellationToken cancellationToken = default)
+		{
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync(cancellationToken);
+
+			await using SqlCommand command =
+				new SqlCommand("PRC_AJOUTER_SIGNALEMENT", connection);
+
+			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@idBon", SqlDbType.Int).Value = idBon;
+			command.Parameters.Add("@idProduit", SqlDbType.Int).Value = idProduit;
+			command.Parameters.Add("@idUtilisateur", SqlDbType.Int).Value = idUtilisateur;
+			command.Parameters.Add("@typeProbleme", SqlDbType.NVarChar, 30).Value = typeProbleme;
+			command.Parameters.Add("@commentaire", SqlDbType.NVarChar, 500).Value =
+				string.IsNullOrWhiteSpace(commentaire) ? DBNull.Value : (object)commentaire;
 
 			await command.ExecuteNonQueryAsync(cancellationToken);
 		}

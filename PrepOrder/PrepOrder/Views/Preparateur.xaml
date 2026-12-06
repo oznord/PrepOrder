@@ -761,11 +761,13 @@
 					<!-- Boutons d'action -->
 					<Grid Grid.Row="1">
 						<Button Content="Signaler une rupture  F6"
-                                Style="{StaticResource SmallButton}"
-                                Width="170"
-                                Height="30"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center" />
+							Style="{StaticResource SmallButton}"
+							Width="170"
+							Height="30"
+							HorizontalAlignment="Left"
+							VerticalAlignment="Center"
+							IsEnabled="{Binding CommandeSelectionnee.PeutSignaler}"
+							Click="btnSignaler_Click" />
 
 						<Button Content="Valider le picking  F8"
 							Style="{StaticResource SmallButton}"
