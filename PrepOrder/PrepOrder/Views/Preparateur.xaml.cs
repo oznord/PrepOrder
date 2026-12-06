@@ -142,9 +142,9 @@ namespace PrepOrder.Views
 
 			internal void AppliquerDetail(List<DetailCommande> lignes)
 			{
-				// Une ligne est validée si elle a été préparée (à adapter à ta règle)
-				Validees = lignes.Where(l => l.QuantitePreparee > 0).ToList();
-				DetailCommande? prochaine = lignes.FirstOrDefault(l => l.QuantitePreparee == 0);
+				// Une ligne est validée si elle a été préparée
+				Validees = lignes.Where(l => l.QuantitePreparee == l.QuantiteDemandee).ToList();
+				DetailCommande? prochaine = lignes.FirstOrDefault(l => l.QuantitePreparee < l.QuantiteDemandee);
 
 				LigneEnCours = prochaine;
 
@@ -152,12 +152,16 @@ namespace PrepOrder.Views
 
 				if (prochaine != null)
 				{
-					LigneEnCoursTexte = $"Ligne {Validees.Count + 1} sur {lignes.Count} · À prélever";
+					LigneEnCoursTexte = $"Ligne {lignes.IndexOf(prochaine) + 1} sur {lignes.Count} · À prélever";
 					Emplacement = prochaine.CodeEmplacement;
 					EmplacementDescription =
 						$"Allée {prochaine.NumeroAllee} / Étage {prochaine.Etage} / Emplacement {prochaine.NumeroEmplacement}";
 					ArticleReference = prochaine.IdProduit.ToString();
 					ArticleNom = prochaine.NomProduit;
+
+					QuantiteMax = prochaine.QuantiteDemandee - prochaine.QuantitePreparee;
+					QuantitePrelevee = QuantiteMax;
+
 					MessageScan = "En attente du scan de l'article. La validation sera disponible après contrôle.";
 				}
 				else
@@ -167,6 +171,10 @@ namespace PrepOrder.Views
 					EmplacementDescription = string.Empty;
 					ArticleReference = string.Empty;
 					ArticleNom = string.Empty;
+		
+					QuantiteMax = 0;
+					QuantitePrelevee = 0;
+
 					MessageScan = "Toutes les lignes de cette commande sont validées.";
 				}
 
