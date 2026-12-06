@@ -93,12 +93,23 @@ namespace PrepOrder.Views
 
 			// internal : DetailCommande est une classe internal
 			internal List<DetailCommande> Validees { get; private set; } = new();
+			internal DetailCommande? LigneEnCours { get; private set; }
+
+
+			internal void DefinirMessageScan(string message)
+			{
+				MessageScan = message;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MessageScan)));
+			}
+
 
 			internal void AppliquerDetail(List<DetailCommande> lignes)
 			{
 				// Une ligne est validée si elle a été préparée (à adapter à ta règle)
 				Validees = lignes.Where(l => l.QuantitePreparee > 0).ToList();
 				DetailCommande? prochaine = lignes.FirstOrDefault(l => l.QuantitePreparee == 0);
+
+				LigneEnCours = prochaine;
 
 				ProgressionTexte = $"{Validees.Count} / {lignes.Count} lignes validées";
 
@@ -154,6 +165,7 @@ namespace PrepOrder.Views
 				{
 					Commandes.Add(new CommandePresentation
 					{
+						IdCommande = commande.getIdCommande(),
 						NumeroCommande = commande.getIdCommande().ToString(),
 						HeureDepart = commande.getDateLivraisonPrevue().ToString("HH:mm")
 					});
@@ -180,6 +192,8 @@ namespace PrepOrder.Views
 					await commandeData.GetDetailCommandeAsync(commande.IdCommande);
 
 				commande.AppliquerDetail(lignes);
+				txtCodeBarres.Clear();
+				txtCodeBarres.Focus();
 
 				// L'utilisateur a peut-être cliqué sur une autre commande pendant le chargement
 				if (!ReferenceEquals(commande, CommandeSelectionnee))
@@ -210,6 +224,30 @@ namespace PrepOrder.Views
 					MessageBoxButton.OK,
 					MessageBoxImage.Error);
 			}
+		}
+
+		//Pour envoyer le code barre quand on clique sur entrée
+		private void txtCodeBarres_KeyDown(object sender, KeyEventArgs e)
+		{
+			if (e.Key != Key.Enter ||
+				CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne)
+			{
+				return;
+			}
+
+			string saisi = txtCodeBarres.Text.Trim();
+
+			// Provisoire : le MCD n'a pas de code EAN, on compare à l'idProduit
+			if (saisi == ligne.IdProduit.ToString())
+			{
+				CommandeSelectionnee.DefinirMessageScan("Article conforme. Tu peux valider le prélèvement.");
+			}
+			else
+			{
+				CommandeSelectionnee.DefinirMessageScan("Code incorrect : ce n'est pas l'article attendu.");
+			}
+
+			txtCodeBarres.Clear();
 		}
 
 
