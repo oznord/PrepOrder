@@ -8,6 +8,9 @@
     <Compile Update="Views\Preparateur.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\PreparateurView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\SignalementWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

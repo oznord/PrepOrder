@@ -1,0 +1,525 @@
+﻿<UserControl x:Class="PrepOrder.Views.PreparateurView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Preparateur_Loaded">
+
+	<UserControl.Resources>
+		<Style x:Key="CommandItemStyle" TargetType="ListBoxItem">
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Margin" Value="0" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Background" Value="White" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="ListBoxItem">
+						<Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,0,0,1">
+							<ContentPresenter />
+						</Border>
+
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsSelected" Value="True">
+								<Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#FFFCECEF" />
+								<Setter TargetName="ItemBorder"
+                                        Property="BorderBrush"
+                                        Value="{StaticResource AccentBrush}" />
+								<Setter TargetName="ItemBorder"
+                                        Property="BorderThickness"
+                                        Value="3,0,0,1" />
+							</Trigger>
+
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#FFF6F7F8" />
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+	</UserControl.Resources>
+
+	<Grid Margin="19,0,19,0">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="72" />
+			<RowDefinition Height="58" />
+			<RowDefinition Height="12" />
+			<RowDefinition Height="244" />
+			<RowDefinition Height="12" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="223" />
+			<ColumnDefinition Width="12" />
+			<ColumnDefinition Width="*" />
+		</Grid.ColumnDefinitions>
+
+		<!-- TITRE DE LA PAGE -->
+		<Grid Grid.Row="0" Grid.ColumnSpan="3">
+			<TextBlock Text="Tableau de bord du préparateur"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="#FF25292E" />
+
+			<TextBlock Text="Picking, statuts et alertes de rupture"
+                               FontSize="10"
+                               Foreground="{StaticResource MutedBrush}"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,0,9" />
+
+			<Button Content="Mettre en pause"
+                            Style="{StaticResource SmallButton}"
+                            Width="128"
+                            Height="30"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center" />
+		</Grid>
+
+		<!-- RÉSUMÉ DE LA COMMANDE SÉLECTIONNÉE -->
+		<Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Panel}">
+			<Grid Margin="12,8">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel>
+					<TextBlock Text="COMMANDE"
+                                       FontSize="8"
+                                       Foreground="{StaticResource MutedBrush}" />
+					<TextBlock Text="{Binding CommandeSelectionnee.NumeroCommande}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,3,0,0" />
+				</StackPanel>
+
+				<Border Grid.Column="1"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1,0,0,0" />
+
+				<StackPanel Grid.Column="1" Margin="12,0">
+					<TextBlock Text="MAGASIN"
+                                       FontSize="8"
+                                       Foreground="{StaticResource MutedBrush}" />
+					<TextBlock Text="{Binding CommandeSelectionnee.Magasin}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,3,0,0" />
+				</StackPanel>
+
+				<Border Grid.Column="2"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1,0,0,0" />
+
+				<StackPanel Grid.Column="2" Margin="12,0">
+					<TextBlock Text="DÉPART PRÉVU"
+                                       FontSize="8"
+                                       Foreground="{StaticResource MutedBrush}" />
+					<TextBlock Text="{Binding CommandeSelectionnee.HeureDepart}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       Margin="0,3,0,0" />
+				</StackPanel>
+
+				<Border Grid.Column="3"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1,0,0,0" />
+
+				<StackPanel Grid.Column="3" Margin="12,0">
+					<TextBlock Text="PROGRESSION"
+                                       FontSize="8"
+                                       Foreground="{StaticResource MutedBrush}" />
+					<TextBlock Text="{Binding CommandeSelectionnee.ProgressionTexte}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,3,0,0" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- PARTIE CENTRALE : LISTE À GAUCHE ET PRÉLÈVEMENT À DROITE -->
+		<Grid Grid.Row="3" Grid.RowSpan="3" Grid.ColumnSpan="3">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="223" />
+				<ColumnDefinition Width="12" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+
+			<!-- LISTE DES COMMANDES -->
+			<Border Style="{StaticResource Panel}">
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="32" />
+						<RowDefinition Height="*" />
+						<RowDefinition Height="Auto" />
+					</Grid.RowDefinitions>
+
+					<!-- Titre et nombre de commandes -->
+					<Grid Margin="12,0">
+						<TextBlock Text="Mes commandes"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+
+						<TextBlock Text="{Binding Commandes.Count,
+                                                           StringFormat={}{0:00}}"
+                                           FontSize="9"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+					</Grid>
+
+					<!-- WPF crée un élément visuel par commande -->
+					<ListBox Grid.Row="1"
+                                     ItemsSource="{Binding Commandes}"
+                                     SelectedItem="{Binding CommandeSelectionnee,
+                                                            Mode=TwoWay}"
+                                     ItemContainerStyle="{StaticResource CommandItemStyle}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Grid Margin="11,8">
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+									</Grid.RowDefinitions>
+
+									<!-- Numéro et heure de départ -->
+									<Grid>
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+										</Grid.ColumnDefinitions>
+
+										<TextBlock Text="{Binding NumeroCommande}"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold" />
+
+										<TextBlock Grid.Column="1"
+                                                           Text="{Binding HeureDepart}"
+                                                           FontSize="9"
+                                                           Foreground="{StaticResource AccentBrush}" />
+									</Grid>
+
+									<!-- Magasin -->
+									<TextBlock Grid.Row="1"
+                                                       Text="{Binding Magasin}"
+                                                       FontSize="9"
+                                                       Margin="0,6,0,0" />
+
+									<!-- État d'avancement -->
+									<TextBlock Grid.Row="2"
+                                                       Text="{Binding ProgressionTexte}"
+                                                       FontSize="9"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       Margin="0,7,0,0" />
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+
+					<!-- Raccourcis affichés sous la liste -->
+					<StackPanel Grid.Row="2" Margin="12,10">
+						<Border Height="1"
+                                        Background="{StaticResource LineBrush}"
+                                        Margin="0,0,0,10" />
+
+						<TextBlock Text="RACCOURCIS CLAVIER"
+                                           FontSize="8"
+                                           Foreground="{StaticResource MutedBrush}" />
+
+						<TextBlock Text="F8   Valider le prélèvement"
+                                           FontSize="9"
+                                           Margin="0,7,0,0" />
+
+						<TextBlock Text="F6   Signaler un écart"
+                                           FontSize="9"
+                                           Margin="0,5,0,0" />
+
+						<TextBlock Text="F5   Actualiser la mission"
+                                           FontSize="9"
+                                           Margin="0,5,0,0" />
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- DÉTAIL DE LA COMMANDE SÉLECTIONNÉE -->
+			<Border Grid.Column="2" Style="{StaticResource Panel}" Margin="0,0,0,87">
+				<Grid Margin="14,10">
+					<Grid.RowDefinitions>
+						<RowDefinition Height="26" />
+						<RowDefinition Height="64" />
+						<RowDefinition Height="1" />
+						<RowDefinition Height="70" />
+						<RowDefinition Height="45" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+
+					<!-- En-tête du panneau -->
+					<Grid>
+						<TextBlock Text="Prélèvement en cours"
+                                           FontSize="10"
+                                           FontWeight="SemiBold" />
+
+						<TextBlock Grid.Column="1"
+                                           Text="{Binding CommandeSelectionnee.LigneEnCoursTexte}"
+                                           HorizontalAlignment="Right"
+                                           FontSize="9"
+                                           Foreground="{StaticResource MutedBrush}" />
+					</Grid>
+
+					<!-- Emplacement et article à prélever -->
+					<Grid Grid.Row="1">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="*" />
+						</Grid.ColumnDefinitions>
+
+						<StackPanel>
+							<TextBlock Text="EMPLACEMENT"
+                                               FontSize="8"
+                                               Foreground="{StaticResource MutedBrush}" />
+
+							<TextBlock Text="{Binding CommandeSelectionnee.Emplacement}"
+                                               FontSize="25"
+                                               FontWeight="SemiBold"
+                                               Margin="0,4,0,0" />
+
+							<TextBlock Text="{Binding CommandeSelectionnee.EmplacementDescription}"
+                                               FontSize="8"
+                                               Foreground="{StaticResource MutedBrush}" />
+						</StackPanel>
+
+						<StackPanel Grid.Column="1"
+                                            Margin="14,0,0,0">
+							<TextBlock Text="{Binding CommandeSelectionnee.ArticleReference,
+                                                               StringFormat=ARTICLE · {0}}"
+                                               FontSize="8"
+                                               Foreground="{StaticResource MutedBrush}" />
+
+							<TextBlock Text="{Binding CommandeSelectionnee.ArticleNom}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Margin="0,5,0,0" />
+
+							<TextBlock Text="{Binding CommandeSelectionnee.ArticleDescription}"
+                                               FontSize="9"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Margin="0,5,0,0" />
+						</StackPanel>
+					</Grid>
+
+					<Border Grid.Row="2"
+                                    Background="{StaticResource LineBrush}" />
+
+					<!-- Code-barres et quantité -->
+					<Grid Grid.Row="3" Margin="0,10,0,0">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="245" />
+						</Grid.ColumnDefinitions>
+
+						<StackPanel>
+							<TextBlock Text="Code-barres article"
+                                               FontSize="9" />
+
+							<Border BorderBrush="{StaticResource AccentBrush}"
+											BorderThickness="1"
+											Height="37"
+											Margin="0,5,18,0">
+								<Grid>
+									<TextBox x:Name="txtCodeBarres"
+												 BorderThickness="0"
+												 Background="Transparent"
+												 Padding="9,0"
+												 FontSize="10"
+												 VerticalContentAlignment="Center"
+												 KeyDown="txtCodeBarres_KeyDown" />
+
+									<!-- Texte d'aide, visible seulement quand le champ est vide -->
+									<TextBlock Text="Scanner ou saisir le code EAN..."
+												   Foreground="{StaticResource MutedBrush}"
+												   FontSize="10"
+												   Margin="11,0"
+												   VerticalAlignment="Center"
+												   IsHitTestVisible="False">
+										<TextBlock.Style>
+											<Style TargetType="TextBlock">
+												<Setter Property="Visibility" Value="Collapsed" />
+												<Style.Triggers>
+													<DataTrigger Binding="{Binding Text, ElementName=txtCodeBarres}" Value="">
+														<Setter Property="Visibility" Value="Visible" />
+													</DataTrigger>
+												</Style.Triggers>
+											</Style>
+										</TextBlock.Style>
+									</TextBlock>
+								</Grid>
+							</Border>
+						</StackPanel>
+
+						<StackPanel Grid.Column="1">
+							<TextBlock Text="Quantité prélevée"
+										 FontSize="9" />
+
+							<Grid Margin="0,5,0,0">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
+
+								<Button Content="−"
+											Style="{StaticResource SmallButton}"
+											FontSize="15"
+											Width="37" Height="37"
+											Click="btnMoins_Click" />
+
+								<Border Grid.Column="1"
+											BorderBrush="#FFD3D7DC"
+											BorderThickness="0,1"
+											Height="37">
+									<TextBlock Text="{Binding CommandeSelectionnee.QuantitePrelevee}"
+											   FontSize="15"
+											   HorizontalAlignment="Center"
+											   VerticalAlignment="Center" />
+								</Border>
+
+								<Button Grid.Column="2"
+											Content="+"
+											Style="{StaticResource SmallButton}"
+											FontSize="15"
+											Width="37" Height="37"
+											Click="btnPlus_Click" />
+
+								<TextBlock Grid.Column="3"
+										   Text="{Binding CommandeSelectionnee.QuantiteMax, StringFormat='/ {0} colis'}"
+										   Margin="10,0,0,0"
+										   VerticalAlignment="Center"
+										   FontSize="10"
+										   FontWeight="SemiBold" />
+							</Grid>
+						</StackPanel>
+					</Grid>
+
+					<!-- Message d'aide ou de contrôle du scan -->
+					<TextBlock Grid.Row="4"
+                                       Text="{Binding CommandeSelectionnee.MessageScan}"
+                                       FontSize="9"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       VerticalAlignment="Center" />
+				</Grid>
+			</Border>
+		</Grid>
+
+		<!-- HISTORIQUE DES PRÉLÈVEMENTS ET ACTIONS -->
+		<Grid Grid.Row="5" Grid.Column="2">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="*" />
+				<RowDefinition Height="45" />
+			</Grid.RowDefinitions>
+
+			<Border Style="{StaticResource Panel}">
+				<Grid Margin="0,-64,0,0">
+					<Grid.RowDefinitions>
+						<RowDefinition Height="30" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+
+					<TextBlock Text="Derniers prélèvements validés"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Margin="12,0"
+                                       VerticalAlignment="Center" />
+
+					<DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding DerniersPrelevements}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      CanUserDeleteRows="False"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource LineBrush}"
+                                      Background="White"
+                                      BorderThickness="0"
+                                      RowBackground="White"
+                                      AlternatingRowBackground="#FFF8F9FA"
+                                      FontSize="9"
+                                      RowHeight="24"
+                                      ColumnHeaderHeight="22">
+
+						<DataGrid.ColumnHeaderStyle>
+							<Style TargetType="DataGridColumnHeader">
+								<Setter Property="Background" Value="#FFE9EBEE" />
+								<Setter Property="Foreground" Value="#FF444950" />
+								<Setter Property="FontSize" Value="8" />
+								<Setter Property="Padding" Value="10,0" />
+								<Setter Property="BorderThickness" Value="0" />
+							</Style>
+						</DataGrid.ColumnHeaderStyle>
+
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Heure"
+                                                        Binding="{Binding Heure}"
+                                                        Width="75" />
+
+							<DataGridTextColumn Header="Article"
+                                                        Binding="{Binding Article}"
+                                                        Width="*" />
+
+							<DataGridTextColumn Header="Emplacement"
+                                                        Binding="{Binding Emplacement}"
+                                                        Width="130" />
+
+							<DataGridTextColumn Header="Quantité"
+                                                        Binding="{Binding Quantite}"
+                                                        Width="90" />
+
+							<DataGridTextColumn Header="Contrôle"
+                                                        Binding="{Binding Controle}"
+                                                        Width="100" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</Grid>
+			</Border>
+
+			<!-- Boutons d'action -->
+			<Grid Grid.Row="1">
+				<Button Content="Signaler une rupture  F6"
+							Style="{StaticResource SmallButton}"
+							Width="170"
+							Height="30"
+							HorizontalAlignment="Left"
+							VerticalAlignment="Center"
+							IsEnabled="{Binding CommandeSelectionnee.PeutSignaler}"
+							Click="btnSignaler_Click" />
+
+				<Button Content="Valider le picking  F8"
+							Style="{StaticResource SmallButton}"
+							Width="270"
+							Height="30"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Center"
+							IsEnabled="{Binding CommandeSelectionnee.PeutValider}"
+							Click="btnValider_Click" />
+			</Grid>
+		</Grid>
+	</Grid>
+</UserControl>

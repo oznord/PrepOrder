@@ -83,16 +83,22 @@ namespace PrepOrder.Views
             Close();
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            DashboardContent.Visibility = Visibility.Visible;
-        }
+		// Bouton « Accueil » de la barre latérale (déjà relié à Button_Click)
+		private void Button_Click(object sender, RoutedEventArgs e)
+		{
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
+		}
 
-        private void PreparateurButton_Click(object sender, RoutedEventArgs e)
-        {
-            Preparateur preparateur = new Preparateur(_utilisateurConnecte.IdUtilisateur);
-            preparateur.Show();
-            Close();
-        }
-    }
+		// Bouton « Préparateur de commandes »
+		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is null) return;
+
+			DashboardContent.Visibility = Visibility.Collapsed;
+			PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+			PageContent.Visibility = Visibility.Visible;
+		}
+	}
 }

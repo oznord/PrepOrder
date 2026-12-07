@@ -171,7 +171,8 @@
                 </Grid>
             </Border>
 
-            <Grid x:Name="DashboardContent" Grid.Column="1" Margin="20,0,20,0">
+			<ContentControl x:Name="PageContent" Grid.Column="1" Visibility="Collapsed" />
+			<Grid x:Name="DashboardContent" Grid.Column="1" Margin="20,0,20,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="30" />
                     <RowDefinition Height="78" />
