@@ -1,10 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Controls.Primitives;
+﻿using System.Data;
 using Microsoft.Data.SqlClient;
 using PrepOrder.Models;
 
@@ -12,44 +6,56 @@ namespace PrepOrder.BDD.Data
 {
 	internal class UtilisateurData
 	{
-		public async Task<List<Utilisateur>> GetAllUtilisateursAsync(
+		public async Task<(int IdUtilisateur, string HashMotDePasse)?> GetIdentifiantsAsync(
+			string login,
 			CancellationToken cancellationToken = default)
 		{
-			List<Utilisateur> utilisateurs = new List<Utilisateur>();
-
-			// Ouvrir la connexion
-			await using SqlConnection connection =
-				await Connexion.OpenConnectionAsync(cancellationToken);
-
-			// Appeler la procédure stockée
-			await using SqlCommand command =
-				new SqlCommand("PRC_GET_UTILISATEUR", connection);
-
+			await using SqlConnection connection = await Connexion.OpenConnectionAsync(cancellationToken);
+			await using SqlCommand command = new SqlCommand("PRC_GET_AUTHUTILI", connection);
 			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@login", SqlDbType.VarChar, 50).Value = login;
 
-			// Exécuter la procédure
-			await using SqlDataReader reader =
-				await command.ExecuteReaderAsync(cancellationToken);
-
-			// Parcourir les résultats
-			while (await reader.ReadAsync(cancellationToken))
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+			if (!await reader.ReadAsync(cancellationToken))
 			{
-				Utilisateur utilisateur = new Utilisateur(
-				Convert.ToInt32(reader["idUtilisateur"]),
-				reader["nom"].ToString(),
-				reader["prenom"].ToString(),
-				reader["login"].ToString(),
-				Convert.ToBoolean(reader["actifUtilisateur"]),
-				Convert.ToInt32(reader["idRole"]),
-				reader["idZone"] == DBNull.Value
-					? null
-					: Convert.ToInt32(reader["idZone"])
-				);
-
-				utilisateurs.Add(utilisateur);
+				return null;
 			}
 
-			return utilisateurs;
+			int idUtilisateur = reader.GetInt32(reader.GetOrdinal("idUtilisateur"));
+			int hashOrdinal = reader.GetOrdinal("mdp");
+			if (reader.IsDBNull(hashOrdinal))
+			{
+				return null;
+			}
+
+			string hashMotDePasse = reader.GetString(hashOrdinal);
+			return (idUtilisateur, hashMotDePasse);
+		}
+
+		public async Task<Utilisateur?> GetUtilisateurAuthentifieAsync(
+			int idUtilisateur,
+			string login,
+			CancellationToken cancellationToken = default)
+		{
+			await using SqlConnection connection = await Connexion.OpenConnectionAsync(cancellationToken);
+			await using SqlCommand command = new SqlCommand("PRC_GET_DATAAUTH", connection);
+			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@id", SqlDbType.Int).Value = idUtilisateur;
+
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+			if (!await reader.ReadAsync(cancellationToken))
+			{
+				return null;
+			}
+
+			string nom = reader.GetString(reader.GetOrdinal("nom"));
+			string prenom = reader.GetString(reader.GetOrdinal("prenom"));
+			int idRole = reader.GetInt32(reader.GetOrdinal("idRole"));
+			int? idZone = reader.IsDBNull(reader.GetOrdinal("idZone"))
+				? null
+				: reader.GetInt32(reader.GetOrdinal("idZone"));
+
+			return new Utilisateur(idUtilisateur, nom, prenom, login, idRole, idZone);
 		}
 	}
 }

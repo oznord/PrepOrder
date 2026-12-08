@@ -1,55 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics.Eventing.Reader;
-using System.Text;
-
-namespace PrepOrder.Models
+﻿namespace PrepOrder.Models
 {
-    internal class Utilisateur
-    {
-        //Attributs classiques
-        private int idUtilisateur { get; set; }
-        private string nom { get; set; }
-        private string prenom { get; set; }
-        private string login { get; set; }
+	internal class Utilisateur
+	{
+		public int IdUtilisateur { get; }
+		public string Nom { get; }
+		public string Prenom { get; }
+		public string Login { get; }
+		public int IdRole { get; }
+		public int? IdZone { get; }
 
-        private string mdp { get; set; }
-        private bool actifUtilisateur { get; set; }
-
-        //Attributs des autres classes
-        private int idRole { get; set; }
-        private int? idZone { get; set; }
-
-        //Constructeur classique
-        public Utilisateur(int unIdUtilisateur, string unNom, string unPrenom, string unLogin, 
-            string unMdp, bool unActifUtilisateur, int unIdRole, int? unIdZone = null)
-        {
-            this.idUtilisateur = unIdUtilisateur;
-            this.nom = unNom;
-            this.prenom = unPrenom;
-            this.login = unLogin;
-            this.mdp = unMdp;
-            this.actifUtilisateur = unActifUtilisateur;
-            this.idRole = unIdRole;
-            this.idZone = unIdZone;
-        }
-
-		// Constructeur sans mot de passe
-		public Utilisateur(int unIdUtilisateur, string unNom, string unPrenom,
-			string unLogin, bool unActifUtilisateur, int unIdRole,
-			int? unIdZone = null)
+		public Utilisateur(int idUtilisateur, string nom, string prenom, string login,
+			int idRole, int? idZone = null)
 		{
-			this.idUtilisateur = unIdUtilisateur;
-			this.nom = unNom;
-			this.prenom = unPrenom;
-			this.login = unLogin;
-			this.mdp = string.Empty;
-			this.actifUtilisateur = unActifUtilisateur;
-			this.idRole = unIdRole;
-			this.idZone = unIdZone;
+			IdUtilisateur = idUtilisateur;
+			Nom = nom;
+			Prenom = prenom;
+			Login = login;
+			IdRole = idRole;
+			IdZone = idZone;
 		}
-
-
-
 	}
 }

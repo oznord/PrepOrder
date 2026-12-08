@@ -3,22 +3,44 @@ using System.Windows;
 using System.Windows.Media;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
-using PrepOrder.Views;
+using PrepOrder.Models;
 
 namespace PrepOrder.Views
 {
     public partial class Accueil : Window
     {
-        public Accueil()
+        private Utilisateur? _utilisateurConnecte;
+
+        public Accueil() : this(null)
+        {
+        }
+
+        internal Accueil(Utilisateur? utilisateurConnecte)
         {
             InitializeComponent();
-
-            // Récupération de la date du jour en français, avec la bonne mise en forme
+            _utilisateurConnecte = utilisateurConnecte;
 
             CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
             string today = DateTime.Today.ToString("dddd d MMMM yyyy", frenchCulture);
             DateDuJourText.Text = char.ToUpper(today[0], frenchCulture) + today[1..];
             DateStatutText.Text = DateTime.Today.ToString("dd/MM/yyyy", frenchCulture);
+
+            if (_utilisateurConnecte is not null)
+            {
+                string nomComplet = $"{_utilisateurConnecte.Prenom} {_utilisateurConnecte.Nom}";
+                string role = $"Rôle #{_utilisateurConnecte.IdRole}";
+                string zone = _utilisateurConnecte.IdZone.HasValue
+                    ? $"Zone #{_utilisateurConnecte.IdZone.Value}"
+                    : "Aucune zone associée";
+
+                UserNameText.Text = nomComplet;
+                SessionUserText.Text = nomComplet;
+                SessionRoleText.Text = role;
+                AccountNameText.Text = nomComplet;
+                AccountLoginText.Text = _utilisateurConnecte.Login;
+                AccountRoleText.Text = role;
+                AccountZoneText.Text = zone;
+            }
         }
 
         private async void Accueil_Loaded(object sender, RoutedEventArgs e)
@@ -46,10 +68,19 @@ namespace PrepOrder.Views
 
             // Déconnexion de l'utilisateur et retour à la fenêtre d'authentification
 
+            _utilisateurConnecte = null;
+            UserNameText.Text = "—";
+            SessionUserText.Text = "—";
+            SessionRoleText.Text = "—";
+            AccountNameText.Text = "—";
+            AccountLoginText.Text = "—";
+            AccountRoleText.Text = "—";
+            AccountZoneText.Text = "—";
+
             Authentification authentification = new Authentification();
             authentification.ResetCredentials();
             authentification.Show();
-            this.Close();
+            Close();
         }
     }
 }
