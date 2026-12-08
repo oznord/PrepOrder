@@ -9,7 +9,7 @@
         MinHeight="640" MinWidth="720" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         Background="White"
-        Loaded="Authentification_Loaded">
+        Loaded="Authentification_Loaded" TouchEnter="Window_TouchEnter">
     <Window.Resources>
         <Style x:Key="CredentialInputStyle" TargetType="Control">
             <Setter Property="Height" Value="46" />
@@ -32,9 +32,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}">
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                          Margin="-3,0,0,0" TouchEnter="PART_ContentHost_TouchEnter" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -57,11 +55,9 @@
                     <ControlTemplate TargetType="PasswordBox">
                         <Border x:Name="InputBorder" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
+                                BorderThickness="{TemplateBinding BorderThickness}" Margin="0,0,2,0">
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                          Margin="-3,0,0,0" TouchEnter="PART_ContentHost_TouchEnter_1" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -136,7 +132,7 @@
                        Foreground="#FF333333" Margin="0,0,0,7" />
             <Grid Height="46" Margin="0,0,0,20">
                 <TextBox x:Name="tb_id" Style="{StaticResource TextBoxCredentialInputStyle}"
-                         TextChanged="IdentifierTextBox_TextChanged" />
+                         TextChanged="IdentifierTextBox_TextChanged" KeyDown="tb_id_KeyDown" />
                 <TextBlock x:Name="IdentifierPlaceholder" Text="Votre matricule"
                            IsHitTestVisible="False" VerticalAlignment="Center"
                            Margin="14,0" FontSize="15" Foreground="#FF858A90" />
@@ -146,22 +142,22 @@
                        Foreground="#FF333333" Margin="0,0,0,7" />
             <Grid Height="46" Margin="0,0,0,26">
                 <PasswordBox x:Name="tb_mdp" Style="{StaticResource PasswordCredentialInputStyle}"
-                             PasswordChanged="PasswordBox_PasswordChanged" />
+                             PasswordChanged="PasswordBox_PasswordChanged" Margin="0,0,-2,0" TouchEnter="tb_mdp_TouchEnter" KeyDown="tb_mdp_KeyDown" />
                 <TextBlock x:Name="PasswordPlaceholder" Text="Saisir le mot de passe"
                            IsHitTestVisible="False" VerticalAlignment="Center"
-                           Margin="14,0" FontSize="15" Foreground="#FF858A90" RenderTransformOrigin="0.5,0.5" >
+                           Margin="14,0" FontSize="15" Foreground="#FF858A90" RenderTransformOrigin="0.5,0.5" Cursor="Hand" >
                     <TextBlock.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform/>
                             <SkewTransform/>
-                            <RotateTransform Angle="0.387"/>
+                            <RotateTransform Angle="-0.208"/>
                             <TranslateTransform/>
                         </TransformGroup>
                     </TextBlock.RenderTransform>
                 </TextBlock>
             </Grid>
 
-            <Button Content="Se connecter" Style="{StaticResource LoginButtonStyle}" Click="Button_Click" />
+            <Button x:Name="btn_login" Content="Se connecter" Style="{StaticResource LoginButtonStyle}" Click="Button_Click" TouchEnter="Button_TouchEnter" />
         </StackPanel>
 
         <Border Grid.Row="3" Background="#FFF2F3F5">
@@ -176,3 +172,4 @@
         </Border>
     </Grid>
 </Window>
+

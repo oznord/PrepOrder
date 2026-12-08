@@ -11,11 +11,6 @@
         <SolidColorBrush x:Key="MutedBrush" Color="#FF737982" />
         <SolidColorBrush x:Key="LineBrush" Color="#FFD9DDE2" />
 
-        <Style x:Key="TopMenuItemStyle" TargetType="MenuItem">
-            <Setter Property="Foreground" Value="#FF30343A" />
-            <Setter Property="Padding" Value="12,6" />
-            <Setter Property="FontSize" Value="14" />
-        </Style>
         <Style x:Key="SideNavButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="46" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -67,23 +62,13 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="34" />
             <RowDefinition Height="50" />
             <RowDefinition Height="32" />
             <RowDefinition Height="*" />
             <RowDefinition Height="26" />
         </Grid.RowDefinitions>
 
-        <Menu Grid.Row="0" Background="White" BorderBrush="#FFE1E3E6" BorderThickness="0,0,0,1"
-              ItemContainerStyle="{StaticResource TopMenuItemStyle}">
-            <MenuItem Header="Fichier" />
-            <MenuItem Header="Affichage" />
-            <MenuItem Header="Modules" />
-            <MenuItem Header="Outils" />
-            <MenuItem Header="Aide" />
-        </Menu>
-
-        <Border Grid.Row="1" Background="#FFF8F9FA" BorderBrush="#FFD9DDE2" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#FFF8F9FA" BorderBrush="#FFD9DDE2" BorderThickness="0,0,0,1">
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="118" />
@@ -104,21 +89,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="2" Background="#FFE9EBEE" BorderBrush="#FFD9DDE2" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Margin="10,0" VerticalAlignment="Center">
-                <Button Style="{StaticResource SmallActionButtonStyle}" Height="30" Margin="0,0,8,0">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="↻" Margin="0,0,7,0"/><TextBlock Text="Actualiser"/><TextBlock Text="F5" Margin="18,0,0,0" Foreground="{StaticResource MutedBrush}"/></StackPanel>
-                </Button>
-                <Button Style="{StaticResource SmallActionButtonStyle}" Height="30" Width="160" Margin="0,0,8,0">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="⌕" Margin="0,0,8,0"/><TextBlock Text="Rechercher"/><TextBlock Text="Ctrl+F" Margin="20,0,0,0" Foreground="{StaticResource MutedBrush}"/></StackPanel>
-                </Button>
-                <Button Style="{StaticResource SmallActionButtonStyle}" Height="30" Width="145">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="▤" Margin="0,0,8,0"/><TextBlock Text="Imprimer"/><TextBlock Text="Ctrl+P" Margin="15,0,0,0" Foreground="{StaticResource MutedBrush}"/></StackPanel>
-                </Button>
-            </StackPanel>
-        </Border>
-
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="180" />
                 <ColumnDefinition Width="*" />
@@ -141,16 +112,16 @@
                     </StackPanel>
                     <Border Grid.Row="1" Background="#FF292D32" />
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
-						<Button x:Name="btnAccueil" Style="{StaticResource SideNavButtonStyle}" Click="Button_Click">
-							<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⌂" FontSize="16"/><TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/></Grid>
+                        <Button x:Name="AccueilButton" Style="{StaticResource SideNavButtonStyle}" Background="#FF373B40" Foreground="White">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⌂" FontSize="16"/><TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
+                        <Button x:Name="ResponsableButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="▦" FontSize="13"/><TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button x:Name="btnPreparateur" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
+                        <Button x:Name="PreparateurButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⬡" FontSize="13"/><TextBlock Grid.Column="1" Text="Préparateur de commandes" TextWrapping="Wrap" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0">
+                        <Button x:Name="CaristerButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⇄" FontSize="14"/><TextBlock Grid.Column="1" Text="Cariste" VerticalAlignment="Center"/></Grid>
                         </Button>
                     </StackPanel>
@@ -218,15 +189,10 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
                     <Border Grid.Column="0" Style="{StaticResource PanelStyle}">
                         <Grid Margin="10,8">
-                            <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><TextBlock Text="Espaces métier" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="Accès selon habilitations" FontSize="11" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/></Grid>
-                            <Grid Grid.Row="1" Margin="0,3,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions><TextBlock Text="01" FontSize="16" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Responsable" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Pilotage, affectation et suivi des commandes" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/></StackPanel><Button Grid.Column="2" Content="Ouvrir  →" Style="{StaticResource SmallActionButtonStyle}" Height="30"/></Grid>
-                            <Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
-                                <Grid Margin="0,3,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions><TextBlock Text="02" FontSize="16" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Préparateur de commandes" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Prélèvement, contrôle et validation des colis" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/></StackPanel><Button Grid.Column="2" Content="Ouvrir  →" Style="{StaticResource SmallActionButtonStyle}" Height="30"/></Grid>
-                            </Border>
-                            <Border Grid.Row="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
-                                <Grid Margin="0,3,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions><TextBlock Text="03" FontSize="16" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Cariste" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Réapprovisionnement et mouvements de palettes" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/></StackPanel><Button Grid.Column="2" Content="Ouvrir  →" Style="{StaticResource SmallActionButtonStyle}" Height="30"/></Grid>
-                            </Border>
+                            <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Grid><TextBlock Text="Actions rapides" FontSize="13" FontWeight="SemiBold"/></Grid>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,10,0,0">
+                            </StackPanel>
                         </Grid>
                     </Border>
 
@@ -292,7 +258,7 @@
             </Grid>
         </Grid>
 
-        <Border Grid.Row="4" Background="#FFE7E9EC" BorderBrush="#FFD0D4D9" BorderThickness="0,1,0,0">
+        <Border Grid.Row="3" Background="#FFE7E9EC" BorderBrush="#FFD0D4D9" BorderThickness="0,1,0,0">
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse x:Name="ConnectionStatusIndicator" Width="7" Height="7" Fill="#FF899099" Margin="0,0,7,0"/><TextBlock x:Name="ConnectionStatusText" Text="Vérification de la connexion..." FontSize="9" Foreground="{StaticResource MutedBrush}"/></StackPanel>

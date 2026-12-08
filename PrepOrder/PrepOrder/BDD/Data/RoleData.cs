@@ -39,5 +39,29 @@ namespace PrepOrder.BDD.Data
 
             return elements;
         }
+
+
+        public async Task<Role?> GetRoleByUserIdAsync(
+            int idUser,
+            CancellationToken cancellationToken = default)
+        {
+            await using SqlConnection connection =
+                await Connexion.OpenConnectionAsync(cancellationToken);
+            await using SqlCommand command =
+                new SqlCommand("PRC_GET_ROLEBYUSER", connection);
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("@idUser", SqlDbType.Int).Value = idUser;
+            await using SqlDataReader reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                return null;
+            }
+            Role role = new Role(
+                Convert.ToInt32(reader["idRole"]),
+                Convert.ToString(reader["libelleRole"]) ?? string.Empty
+            );
+            return role;
+        }
     }
 }

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
+using PrepOrder.BDD.Data;
 using PrepOrder.Models;
 
 namespace PrepOrder.Views
@@ -11,8 +12,9 @@ namespace PrepOrder.Views
     public partial class Accueil : Window
     {
         private Utilisateur? _utilisateurConnecte;
+        private List<Role> _roles = new List<Role>();
 
-        public Accueil() : this(null)
+        public Accueil()
         {
         }
 
@@ -21,25 +23,26 @@ namespace PrepOrder.Views
             InitializeComponent();
             _utilisateurConnecte = utilisateurConnecte;
 
+            // Afficher la date du jour
             CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
             string today = DateTime.Today.ToString("dddd d MMMM yyyy", frenchCulture);
             DateDuJourText.Text = char.ToUpper(today[0], frenchCulture) + today[1..];
             DateStatutText.Text = DateTime.Today.ToString("dd/MM/yyyy", frenchCulture);
 
-            if (_utilisateurConnecte is not null)
+            // Afficher les informations de l'utilisateur
+            if (_utilisateurConnecte != null)
             {
-                string nomComplet = $"{_utilisateurConnecte.Prenom} {_utilisateurConnecte.Nom}";
-                string role = $"Rôle #{_utilisateurConnecte.IdRole}";
-                string zone = _utilisateurConnecte.IdZone.HasValue
-                    ? $"Zone #{_utilisateurConnecte.IdZone.Value}"
-                    : "Aucune zone associée";
+                string nomComplet = _utilisateurConnecte.Prenom + " " + _utilisateurConnecte.Nom;
+                string zone = "Zone #" + _utilisateurConnecte.IdZone;
+                if (!_utilisateurConnecte.IdZone.HasValue)
+                {
+                    zone = "Aucune zone associée";
+                }
 
                 UserNameText.Text = nomComplet;
                 SessionUserText.Text = nomComplet;
-                SessionRoleText.Text = role;
                 AccountNameText.Text = nomComplet;
                 AccountLoginText.Text = _utilisateurConnecte.Login;
-                AccountRoleText.Text = role;
                 AccountZoneText.Text = zone;
             }
 
@@ -49,15 +52,14 @@ namespace PrepOrder.Views
 
         private async void Accueil_Loaded(object sender, RoutedEventArgs e)
         {
-
-            // Vérification de la connexion à la base de données, purement esthétique
-
+            // Vérifier la connexion à la base de données
             try
             {
-                await using SqlConnection connection = await Connexion.OpenConnectionAsync();
+                SqlConnection connection = await Connexion.OpenConnectionAsync();
                 ConnectionStatusText.Text = "Connecté au serveur";
                 ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(56, 120, 88));
                 ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(56, 120, 88));
+                connection.Close();
             }
             catch (SqlException)
             {
@@ -65,13 +67,71 @@ namespace PrepOrder.Views
                 ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
                 ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
             }
+
+            // Charger les rôles depuis la BDD
+            await ChargerRoles();
+
+            // Afficher le rôle de l'utilisateur
+            AfficherRoleUser();
+
+            // Afficher/masquer le menu selon le rôle
+            await AfficherMenuSelon();
+        }
+
+        private async Task ChargerRoles()
+        {
+            try
+            {
+                RoleData roleData = new RoleData();
+                _roles = await roleData.GetAllRolesAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur: " + ex.Message);
+            }
+        }
+
+        private void AfficherRoleUser()
+        {
+            Role roleUser = null;
+            bool trouve = false;
+            int i = 0;
+
+            // Chercher le rôle dans la boucle
+            while (i < _roles.Count && !trouve)
+            {
+                if (_roles[i].IdRole == _utilisateurConnecte?.IdRole)
+                {
+                    roleUser = _roles[i];
+                    trouve = true;
+                }
+                i++;
+            }
+
+            // Afficher si on a trouvé
+            if (roleUser != null)
+            {
+                SessionRoleText.Text = roleUser.LibelleRole;
+                AccountRoleText.Text = roleUser.LibelleRole;
+            }
+        }
+
+        private async Task AfficherMenuSelon()
+        {
+            RoleData roleData = new RoleData();
+            Role? roleUser = await roleData.GetRoleByUserIdAsync(_utilisateurConnecte.IdUtilisateur);
+
+            if (roleUser != null)
+            {
+                // Utiliser le libellé du rôle depuis la BDD
+                ResponsableButton.Visibility = (roleUser.IdRole == 1) ? Visibility.Visible : Visibility.Collapsed;
+                PreparateurButton.Visibility = (roleUser.IdRole == 3) ? Visibility.Visible : Visibility.Collapsed;
+                CaristerButton.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
-
-            // Déconnexion de l'utilisateur et retour à la fenêtre d'authentification
-
             _utilisateurConnecte = null;
             UserNameText.Text = "—";
             SessionUserText.Text = "—";
