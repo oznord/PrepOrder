@@ -49,65 +49,65 @@ namespace PrepOrder.Views
 
             try
             {
-				/*
-					string login = tb_id.Text.Trim();
-					string motDePasse = tb_mdp.Password;
+				string login = tb_id.Text.Trim();
+				string motDePasse = tb_mdp.Password;
 
-					if (string.IsNullOrWhiteSpace(login) || string.IsNullOrEmpty(motDePasse))
+				if (string.IsNullOrWhiteSpace(login) || string.IsNullOrEmpty(motDePasse))
+				{
+					MessageBox.Show("Saisissez votre identifiant et votre mot de passe.",
+						"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
+				}
+				else
+				{
+					(int IdUtilisateur, string HashMotDePasse)? identifiants =
+						await _utilisateurData.GetIdentifiantsAsync(login);
+
+					if (identifiants is null)
 					{
-						MessageBox.Show("Saisissez votre identifiant et votre mot de passe.",
+						tb_mdp.Clear();
+						MessageBox.Show("Identifiant ou mot de passe incorrect.",
 							"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
 					}
 					else
 					{
-						(int IdUtilisateur, string HashMotDePasse)? identifiants =
-							await _utilisateurData.GetIdentifiantsAsync(login);
+						bool motDePasseValide = BCrypt.Net.BCrypt.Verify(
+							motDePasse, identifiants.Value.HashMotDePasse);
+						motDePasse = string.Empty;
+						tb_mdp.Clear();
 
-						if (identifiants is null)
+						if (!motDePasseValide)
 						{
-							tb_mdp.Clear();
 							MessageBox.Show("Identifiant ou mot de passe incorrect.",
 								"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
 						}
 						else
 						{
-							bool motDePasseValide = BCrypt.Net.BCrypt.Verify(
-								motDePasse, identifiants.Value.HashMotDePasse);
-							motDePasse = string.Empty;
-							tb_mdp.Clear();
+							Utilisateur? utilisateur = await _utilisateurData.GetUtilisateurAuthentifieAsync(
+								identifiants.Value.IdUtilisateur, login);
 
-							if (!motDePasseValide)
+							if (utilisateur is null)
 							{
-								MessageBox.Show("Identifiant ou mot de passe incorrect.",
+								MessageBox.Show("Les informations du compte n'ont pas pu être récupérées.",
 									"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
 							}
 							else
 							{
-								Utilisateur? utilisateur = await _utilisateurData.GetUtilisateurAuthentifieAsync(
-									identifiants.Value.IdUtilisateur, login);
 
-								if (utilisateur is null)
-								{
-									MessageBox.Show("Les informations du compte n'ont pas pu être récupérées.",
-										"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
-								}
-								else
-								{
+								Accueil accueil = new Accueil(utilisateur);
+								accueil.Show();
+								Close();
+									
 
-									Accueil accueil = new Accueil(utilisateur);
-									accueil.Show();
-									Close(); idUtilisateur, nom, prenom, login, idRole, idZone
-									*/
-
-								Utilisateur user = new Utilisateur(2, "Durand", "Lucas", "ldurand", 3, 1);
-				                Accueil accueil = new Accueil(user);
-				                accueil.Show();
-				                Close();
-				/*
-			}
-		}
-	}
-} */
+							/* Utilisateur user = new Utilisateur(2, "Durand", "Lucas", "ldurand", 3, 1);
+				               Accueil accueil = new Accueil(user);
+				               accueil.Show();
+				               Close();
+							*/
+				
+							}
+						}
+					}
+				}
 			}
 			catch (SqlException)
             {
@@ -121,7 +121,7 @@ namespace PrepOrder.Views
                 MessageBox.Show("Le hash du mot de passe du compte est invalide.",
                     "Erreur d'authentification", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            finally
+            finally			//Ce code est exécuté dans tous les cas de figure
             {
                 loginButton.IsEnabled = true;
             }
