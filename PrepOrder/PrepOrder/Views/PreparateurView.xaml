@@ -511,13 +511,7 @@
 					IsEnabled="{Binding CommandeSelectionnee.PeutSignaler}"
 					Click="btnSignaler_Click" />
 
-                <Button Content="Palettes disponibles"
-					Style="{StaticResource SmallButton}"
-					Width="200" Height="30"
-					HorizontalAlignment="Center" VerticalAlignment="Center"
-					Click="btnPalettes_Click" />
-
-                <Button Content="Valider le picking  F8"
+				<Button Content="Valider le picking  F8"
 					Style="{StaticResource SmallButton}"
 					Width="270"
 					Height="30"

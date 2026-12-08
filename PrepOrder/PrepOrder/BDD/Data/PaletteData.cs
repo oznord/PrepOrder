@@ -66,22 +66,26 @@ namespace PrepOrder.BDD.Data
 
             while (await reader.ReadAsync())
             {
-                palettes.Add(new PaletteDisponible(
-                    reader.GetInt32(0),    // IdPalette
-                    reader.GetInt32(1),    // QuantiteRestante
-                    reader.GetDateTime(2), // DateReception
-                    reader.GetInt32(3),    // IdProduit
-                    reader.GetInt32(5),    // IdEmplacement
-                    reader.GetString(4),   // NomProduit
-                    reader.GetInt32(6),    // NumeroAllee
-                    reader.GetInt32(7),    // Etage
-                    reader.GetInt32(8),    // NumeroEmplacement
-                    reader.GetInt32(10),   // IdZone
-                    reader.GetString(9)    // LibelleStatut
-                ));
-            }
+                PaletteDisponible element = new PaletteDisponible(
+			        Convert.ToInt32(reader["idPalette"]),
+			        Convert.ToInt32(reader["quantiteRestante"]),
+			        Convert.ToDateTime(reader["dateReception"]),
+			        Convert.ToInt32(reader["idProduit"]),
+			        Convert.ToInt32(reader["idEmplacement"]),
+			        Convert.ToString(reader["nomProduit"]),
+			        Convert.ToInt32(reader["numeroAllee"]),
+			        Convert.ToInt32(reader["etage"]),
+			        Convert.ToInt32(reader["numeroEmplacement"]),
+			        Convert.ToInt32(reader["idZone"]),
+			        Convert.ToString(reader["libelleStatut"])
+		        );
 
-            return palettes;
+				//Ajout de l'objet à la liste
+				palettes.Add(element);
+
+			}
+
+			return palettes;
         }
 
     }
