@@ -112,13 +112,13 @@
                     </StackPanel>
                     <Border Grid.Row="1" Background="#FF292D32" />
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                        <Button x:Name="AccueilButton" Style="{StaticResource SideNavButtonStyle}" Background="#FF373B40" Foreground="White">
+                        <Button x:Name="AccueilButton" Style="{StaticResource SideNavButtonStyle}" Background="#FF373B40" Foreground="White" Click="Button_Click">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⌂" FontSize="16"/><TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/></Grid>
                         </Button>
                         <Button x:Name="ResponsableButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="▦" FontSize="13"/><TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button x:Name="PreparateurButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45">
+                        <Button x:Name="PreparateurButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⬡" FontSize="13"/><TextBlock Grid.Column="1" Text="Préparateur de commandes" TextWrapping="Wrap" VerticalAlignment="Center"/></Grid>
                         </Button>
                         <Button x:Name="CaristerButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0">

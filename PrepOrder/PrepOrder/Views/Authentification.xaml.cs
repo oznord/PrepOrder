@@ -108,13 +108,6 @@ namespace PrepOrder.Views
 								Accueil accueil = new Accueil(utilisateur);
 								accueil.Show();
 								Close();
-									
-
-							/* Utilisateur user = new Utilisateur(2, "Durand", "Lucas", "ldurand", 3, 1);
-				               Accueil accueil = new Accueil(user);
-				               accueil.Show();
-				               Close();
-							*/
 				
 							}
 						}
