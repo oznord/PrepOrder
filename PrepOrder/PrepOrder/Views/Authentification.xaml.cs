@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using PrepOrder.BDD.Data;
 using PrepOrder.Models;
 using System.Reflection;
@@ -94,22 +94,24 @@ namespace PrepOrder.Views
                             Utilisateur? utilisateur = await _utilisateurData.GetUtilisateurAuthentifieAsync(
                                 identifiants.Value.IdUtilisateur, login);
 
-                            if (utilisateur is null)
-                            {
-                                MessageBox.Show("Les informations du compte n'ont pas pu être récupérées.",
-                                    "Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            }
-                            else
-                            {
-                                Accueil accueil = new Accueil(utilisateur);
-                                accueil.Show();
-                                Close();
-                            }
-                        }
-                    }
-                }
-            }
-            catch (SqlException)
+							if (utilisateur is null)
+							{
+								MessageBox.Show("Les informations du compte n'ont pas pu être récupérées.",
+									"Authentification", MessageBoxButton.OK, MessageBoxImage.Warning);
+							}
+							else
+							{
+
+								Accueil accueil = new Accueil(utilisateur);
+								accueil.Show();
+								Close();
+				
+							}
+						}
+					}
+				}
+			}
+			catch (SqlException)
             {
                 tb_mdp.Clear();
                 MessageBox.Show("Impossible de communiquer avec la base de données.",
