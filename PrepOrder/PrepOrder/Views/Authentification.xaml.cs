@@ -1,8 +1,9 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using PrepOrder.BDD.Data;
 using PrepOrder.Models;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace PrepOrder.Views
 {
@@ -43,8 +44,17 @@ namespace PrepOrder.Views
 
         private async void Button_Click(object sender, RoutedEventArgs e)
         {
-            Button loginButton = (Button)sender;
-            loginButton.IsEnabled = false;
+            SeConnecter();
+        }
+
+        private async void Button_TouchEnter(object sender, System.Windows.Input.TouchEventArgs e)
+        {
+            SeConnecter();
+        }
+
+        private async void SeConnecter()
+        {
+            btn_login.IsEnabled = false;
 
             try
             {
@@ -113,7 +123,45 @@ namespace PrepOrder.Views
             }
             finally
             {
-                loginButton.IsEnabled = true;
+                btn_login.IsEnabled = true;
+            }
+        }
+
+        private void PART_ContentHost_TouchEnter(object sender, System.Windows.Input.TouchEventArgs e)
+        {
+            
+        }
+
+        private void PART_ContentHost_TouchEnter_1(object sender, System.Windows.Input.TouchEventArgs e)
+        {
+            
+        }
+
+        private void Window_TouchEnter(object sender, System.Windows.Input.TouchEventArgs e)
+        {
+            
+        }
+
+        private void tb_mdp_TouchEnter(object sender, System.Windows.Input.TouchEventArgs e)
+        {
+            
+        }
+
+        private void tb_mdp_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Return)
+            {
+                SeConnecter();
+                e.Handled = true;
+            }
+        }
+
+        private void tb_id_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Return)
+            {
+                SeConnecter();
+                e.Handled = true;
             }
         }
     }

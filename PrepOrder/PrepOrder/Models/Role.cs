@@ -6,13 +6,13 @@ namespace PrepOrder.Models
 {
     internal class Role
     {
-        private int idRole { get; set; }
-        private string libelleRole { get; set; }
+        public int IdRole { get; set; }
+        public string LibelleRole { get; set; }
 
-        public Role (int unIdRole, string unLibelleRole)
+        public Role(int unIdRole, string unLibelleRole)
         {
-            this.idRole = unIdRole;
-            this.libelleRole = unLibelleRole;
+            this.IdRole = unIdRole;
+            this.LibelleRole = unLibelleRole;
         }
     }
 }
