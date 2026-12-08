@@ -107,6 +107,17 @@ namespace PrepOrder.Views
 			ActiverMenu(btnPreparateur);
 		}
 
+		// Bouton « Cariste »
+		private void CaristeButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is null) return;
+
+			DashboardContent.Visibility = Visibility.Collapsed;
+			PageContent.Content = new CaristeView(_utilisateurConnecte.IdUtilisateur);
+			PageContent.Visibility = Visibility.Visible;
+			ActiverMenu(btnCariste);
+		}
+
 		// Met en évidence le bouton de la page affichée
 		private void ActiverMenu(Button actif)
 		{
@@ -114,7 +125,7 @@ namespace PrepOrder.Views
 			Brush texteActif = Brushes.White;
 			Brush texteNormal = new SolidColorBrush(Color.FromRgb(0xD2, 0xD5, 0xD9));
 
-			foreach (Button bouton in new[] { btnAccueil, btnPreparateur })
+			foreach (Button bouton in new[] { btnAccueil, btnPreparateur, btnCariste })
 			{
 				bool estActif = ReferenceEquals(bouton, actif);
 				bouton.Background = estActif ? fondActif : Brushes.Transparent;
