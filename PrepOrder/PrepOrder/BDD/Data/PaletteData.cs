@@ -7,8 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Linq;
-using 
+using System.Linq; 
 
 namespace PrepOrder.BDD.Data
 {
@@ -58,7 +57,7 @@ namespace PrepOrder.BDD.Data
             await using SqlConnection connection = await Connexion.OpenConnectionAsync(default);
 
             await using SqlCommand command = new SqlCommand(
-                "PRC_GET_PALETTES_DISPONIBLES", connection);
+                "PRC_GET_PALETTE_DISPONIBLE", connection);
 
             command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@idProduit", SqlDbType.Int).Value = idProduit;

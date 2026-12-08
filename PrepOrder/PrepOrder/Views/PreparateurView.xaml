@@ -503,22 +503,28 @@
 			<!-- Boutons d'action -->
 			<Grid Grid.Row="1">
 				<Button Content="Signaler une rupture  F6"
-							Style="{StaticResource SmallButton}"
-							Width="170"
-							Height="30"
-							HorizontalAlignment="Left"
-							VerticalAlignment="Center"
-							IsEnabled="{Binding CommandeSelectionnee.PeutSignaler}"
-							Click="btnSignaler_Click" />
+					Style="{StaticResource SmallButton}"
+					Width="170"
+					Height="30"
+					HorizontalAlignment="Left"
+					VerticalAlignment="Center"
+					IsEnabled="{Binding CommandeSelectionnee.PeutSignaler}"
+					Click="btnSignaler_Click" />
 
-				<Button Content="Valider le picking  F8"
-							Style="{StaticResource SmallButton}"
-							Width="270"
-							Height="30"
-							HorizontalAlignment="Right"
-							VerticalAlignment="Center"
-							IsEnabled="{Binding CommandeSelectionnee.PeutValider}"
-							Click="btnValider_Click" />
+                <Button Content="Palettes disponibles"
+					Style="{StaticResource SmallButton}"
+					Width="200" Height="30"
+					HorizontalAlignment="Center" VerticalAlignment="Center"
+					Click="btnPalettes_Click" />
+
+                <Button Content="Valider le picking  F8"
+					Style="{StaticResource SmallButton}"
+					Width="270"
+					Height="30"
+					HorizontalAlignment="Right"
+					VerticalAlignment="Center"
+					IsEnabled="{Binding CommandeSelectionnee.PeutValider}"
+					Click="btnValider_Click" />
 			</Grid>
 		</Grid>
 	</Grid>
