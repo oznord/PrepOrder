@@ -39,19 +39,15 @@ namespace PrepOrder.Views
                     zone = "Aucune zone associée";
                 }
 
-                UserNameText.Text = nomComplet;
-                SessionUserText.Text = nomComplet;
-                AccountNameText.Text = nomComplet;
-                AccountLoginText.Text = _utilisateurConnecte.Login;
-                AccountZoneText.Text = zone;
-            }
-        }
-
-			//On rend Accueil actif au chargement de la page
-			ActiverMenu(AccueilButton);
+				UserNameText.Text = nomComplet;
+				SessionUserText.Text = nomComplet;
+				AccountNameText.Text = nomComplet;
+				AccountLoginText.Text = _utilisateurConnecte.Login;
+				AccountZoneText.Text = zone;
+			}
 		}
 
-        private async void Accueil_Loaded(object sender, RoutedEventArgs e)
+		private async void Accueil_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -157,12 +153,12 @@ namespace PrepOrder.Views
             Close();
         }
 
-		// Bouton « Accueil » de la barre latérale (déjà relié à Button_Click)
+		// Bouton « Accueil » de la barre latérale
 		private void Button_Click(object sender, RoutedEventArgs e)
 		{
-			PageContent.Content = null;
-			PageContent.Visibility = Visibility.Collapsed;
-			DashboardContent.Visibility = Visibility.Visible;
+			// PageContent.Content = null;
+			// PageContent.Visibility = Visibility.Collapsed;
+			// DashboardContent.Visibility = Visibility.Visible;
 			ActiverMenu(AccueilButton);
 		}
 
@@ -171,9 +167,9 @@ namespace PrepOrder.Views
 		{
 			if (_utilisateurConnecte is null) return;
 
-			DashboardContent.Visibility = Visibility.Collapsed;
-			PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
-			PageContent.Visibility = Visibility.Visible;
+			// DashboardContent.Visibility = Visibility.Collapsed;
+			// PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+			// PageContent.Visibility = Visibility.Visible;
 			ActiverMenu(PreparateurButton);
 		}
 
