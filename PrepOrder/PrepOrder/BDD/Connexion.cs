@@ -5,8 +5,10 @@ namespace PrepOrder.BDD
     internal static class Connexion
     {
         private const string ConnectionStringEnvironmentVariable = "PREORDER_SQLSERVER_CONNECTION_STRING";
+
         private const string DefaultConnectionString =
-            "Server=localhost;Database=prepOrder;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+            "Server=CAMPUS47;Database=prepOrder;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+
 
         public static SqlConnection CreateConnection()
         {

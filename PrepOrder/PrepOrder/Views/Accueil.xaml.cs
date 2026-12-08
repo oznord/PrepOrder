@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
@@ -41,7 +42,10 @@ namespace PrepOrder.Views
                 AccountRoleText.Text = role;
                 AccountZoneText.Text = zone;
             }
-        }
+
+            //On rend Accueil actif au chargement de la page
+			ActiverMenu(btnAccueil);
+		}
 
         private async void Accueil_Loaded(object sender, RoutedEventArgs e)
         {
@@ -82,5 +86,40 @@ namespace PrepOrder.Views
             authentification.Show();
             Close();
         }
-    }
+
+		// Bouton « Accueil » de la barre latérale (déjà relié à Button_Click)
+		private void Button_Click(object sender, RoutedEventArgs e)
+		{
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
+			ActiverMenu(btnAccueil);
+		}
+
+		// Bouton « Préparateur de commandes »
+		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is null) return;
+
+			DashboardContent.Visibility = Visibility.Collapsed;
+			PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+			PageContent.Visibility = Visibility.Visible;
+			ActiverMenu(btnPreparateur);
+		}
+
+		// Met en évidence le bouton de la page affichée
+		private void ActiverMenu(Button actif)
+		{
+			Brush fondActif = new SolidColorBrush(Color.FromRgb(0x37, 0x3B, 0x40));
+			Brush texteActif = Brushes.White;
+			Brush texteNormal = new SolidColorBrush(Color.FromRgb(0xD2, 0xD5, 0xD9));
+
+			foreach (Button bouton in new[] { btnAccueil, btnPreparateur })
+			{
+				bool estActif = ReferenceEquals(bouton, actif);
+				bouton.Background = estActif ? fondActif : Brushes.Transparent;
+				bouton.Foreground = estActif ? texteActif : texteNormal;
+			}
+		}
+	}
 }

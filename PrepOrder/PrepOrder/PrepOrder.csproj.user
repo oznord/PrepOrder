@@ -5,5 +5,11 @@
     <Compile Update="Views\Authentification.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\PreparateurView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\SignalementWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
 </Project>
