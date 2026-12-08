@@ -48,41 +48,45 @@ namespace PrepOrder.Views
 		}
 
 		private async void Accueil_Loaded(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                // Vérifier la connexion à la base de données
-                try
-                {
-                    SqlConnection connection = await Connexion.OpenConnectionAsync();
-                    ConnectionStatusText.Text = "Connecté au serveur";
-                    ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(56, 120, 88));
-                    ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(56, 120, 88));
-                    connection.Close();
-                }
-                catch (SqlException ex)
-                {
-                    ConnectionStatusText.Text = "Non connecté au serveur";
-                    ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
-                    ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
-                    MessageBox.Show($"Erreur de connexion SQL: {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
+		{
+			try
+			{
+				// Vérifier la connexion à la base de données
+				bool connexionOk = false;
+				try
+				{
+					SqlConnection connection = await Connexion.OpenConnectionAsync();
+					ConnectionStatusText.Text = "Connecté au serveur";
+					ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(56, 120, 88));
+					ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(56, 120, 88));
+					connection.Close();
+					connexionOk = true;
+				}
+				catch (SqlException ex)
+				{
+					ConnectionStatusText.Text = "Non connecté au serveur";
+					ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
+					ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
+					MessageBox.Show($"Erreur de connexion SQL: {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+				}
 
-                // Charger les rôles depuis la BDD
-                await ChargerRoles();
+				if (connexionOk)
+				{
+					// Charger les rôles depuis la BDD
+					await ChargerRoles();
 
-                // Afficher le rôle de l'utilisateur
-                AfficherRoleUser();
+					// Afficher le rôle de l'utilisateur
+					AfficherRoleUser();
 
-                // Afficher/masquer le menu selon le rôle
-                await AfficherMenuSelon();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Erreur lors du chargement: {ex.Message}\n\n{ex.StackTrace}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+					// Afficher/masquer le menu selon le rôle
+					await AfficherMenuSelon();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show($"Erreur lors du chargement: {ex.Message}\n\n{ex.StackTrace}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+			}
+		}
 
         private async Task ChargerRoles()
         {
@@ -156,21 +160,34 @@ namespace PrepOrder.Views
 		// Bouton « Accueil » de la barre latérale
 		private void Button_Click(object sender, RoutedEventArgs e)
 		{
-			// PageContent.Content = null;
-			// PageContent.Visibility = Visibility.Collapsed;
-			// DashboardContent.Visibility = Visibility.Visible;
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
 			ActiverMenu(AccueilButton);
 		}
 
 		// Bouton « Préparateur de commandes »
 		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
 		{
-			if (_utilisateurConnecte is null) return;
+			if (_utilisateurConnecte is not null)
+			{
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(PreparateurButton);
+			}
+		}
 
-			// DashboardContent.Visibility = Visibility.Collapsed;
-			// PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
-			// PageContent.Visibility = Visibility.Visible;
-			ActiverMenu(PreparateurButton);
+		// Bouton « Responsable »
+		private void ResponsableButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is not null)
+			{
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new ResponsableViewControl();
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(ResponsableButton);
+			}
 		}
 
 		// Met en évidence le bouton de la page affichée
@@ -180,7 +197,7 @@ namespace PrepOrder.Views
 			Brush texteActif = Brushes.White;
 			Brush texteNormal = new SolidColorBrush(Color.FromRgb(0xD2, 0xD5, 0xD9));
 
-			foreach (Button bouton in new[] { AccueilButton, PreparateurButton })
+			foreach (Button bouton in new[] { AccueilButton, ResponsableButton, PreparateurButton })
 			{
 				bool estActif = ReferenceEquals(bouton, actif);
 				bouton.Background = estActif ? fondActif : Brushes.Transparent;
