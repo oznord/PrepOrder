@@ -15,6 +15,7 @@ using PrepOrder.Models;
 using PrepOrder.BDD.Data;
 using PrepOrder.DTO;
 using static PrepOrder.Views.PreparateurView;
+using System.Threading.Tasks;
 
 namespace PrepOrder.Views
 {
@@ -24,6 +25,8 @@ namespace PrepOrder.Views
     public partial class CaristeView : UserControl
     {
 		private readonly int? _idUtilisateurConnecte;
+		//Pour accéder aux données de la classe DTO associée
+		private readonly DemandePaletteData _demandePaletteData = new();
 		public CaristeView(int? utilisateurConnecte)
         {
             InitializeComponent();
@@ -35,6 +38,7 @@ namespace PrepOrder.Views
 		public async void CaristeView_Loaded(object sender, RoutedEventArgs e)
 		{
 			await chargerZone();
+			await ChargerDemandesAsync();
 		}
 		
 
@@ -65,6 +69,40 @@ namespace PrepOrder.Views
 					MessageBoxButton.OK,
 					MessageBoxImage.Error);
 			}
+		}
+
+		//On charge les demandes de palettes en attente, filtrées sur la zone choisie
+		private async Task ChargerDemandesAsync()
+		{
+			try
+			{
+				// null = toutes les zones
+				int? idZone = null;
+				//Si l'élément est bien un objet Zone, on le stocke dans la variable zoneChoisie
+				if (cboZone.SelectedItem is Zone zoneChoisie && zoneChoisie.getIdZone() != 4)
+				{
+					idZone = zoneChoisie.getIdZone();
+				}
+
+				List<DemandeEnAttente> demandes =
+					await _demandePaletteData.GetDemandesEnAttenteAsync(idZone);
+
+				grilleMouvements.ItemsSource = demandes;
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer les demandes de palettes.\n\n{exception.Message}",
+					"Erreur de chargement des demandes",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
+		}
+
+		//Charger les demandes avec 
+		private async void btnFiltrer_Click(object sender, RoutedEventArgs e)
+		{
+			await ChargerDemandesAsync();
 		}
 	}
 }

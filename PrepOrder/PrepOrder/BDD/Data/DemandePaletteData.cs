@@ -80,6 +80,8 @@ namespace PrepOrder.BDD.Data
 
 			while (await reader.ReadAsync(cancellationToken))
 			{
+				int ordQuantite = reader.GetOrdinal("quantitePalette"); //Recup de la quantite pour alléger code juste après
+
 				demandes.Add(new DemandeEnAttente
 				(
 					reader.GetInt32(reader.GetOrdinal("idDemande")),
@@ -90,7 +92,8 @@ namespace PrepOrder.BDD.Data
 					reader.GetString(reader.GetOrdinal("nomProduit")),
 					reader.GetInt32(reader.GetOrdinal("idZone")), 
 					reader.GetString(reader.GetOrdinal("codeDestination")),
-					reader.GetString(reader.GetOrdinal("libelleZone"))
+					reader.GetString(reader.GetOrdinal("libelleZone")),
+					reader.IsDBNull(ordQuantite) ? (int?)null : reader.GetInt32(ordQuantite)
 				));
 			}
 
