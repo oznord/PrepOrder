@@ -187,10 +187,6 @@
 
 					<ComboBox x:Name="cboZone" Grid.Column="2" Height="28" SelectedIndex="0" FontSize="10"
 					          VerticalContentAlignment="Center">
-						<ComboBoxItem Content="Zone : Toutes" />
-						<ComboBoxItem Content="Sec" />
-						<ComboBoxItem Content="DPH" />
-						<ComboBoxItem Content="Liquide" />
 					</ComboBox>
 
 					<Button Grid.Column="6" Content="Filtrer" Width="80" Height="28"
@@ -215,8 +211,7 @@
 					</Grid>
 
 					<DataGrid x:Name="grilleMouvements" Grid.Row="1"
-					          ItemsSource="{Binding Mouvements}"
-					          SelectedItem="{Binding MouvementSelectionne, Mode=TwoWay}"
+					          SelectionChanged="grilleMouvements_SelectionChanged"
 					          AutoGenerateColumns="False"
 					          IsReadOnly="True"
 					          SelectionMode="Single"
@@ -300,66 +295,47 @@
 
 		<!-- ===== COLONNE DROITE : mission en cours ===== -->
 		<Border Grid.Row="3" Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top">
-			<StackPanel DataContext="{Binding Mission}">
+			<StackPanel>
 
 				<Border Background="{StaticResource StripBrush}" Padding="14,10"
-				        BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
-					<Grid>
-						<TextBlock Text="Mission en cours" FontSize="10" FontWeight="SemiBold" />
-						<TextBlock Text="{Binding Reference}" FontSize="10" HorizontalAlignment="Right"
-						           Foreground="{StaticResource MutedBrush}" />
-					</Grid>
+		        BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+					<TextBlock Text="Mission en cours" FontSize="10" FontWeight="SemiBold" />
 				</Border>
 
 				<StackPanel Margin="16,14,16,16">
 					<TextBlock Text="Déplacement de rack" FontSize="18" FontWeight="SemiBold" />
-					<TextBlock Text="{Binding SousTitre}" FontSize="10" Margin="0,4,0,0"
-					           Foreground="{StaticResource AccentBrush}" />
 
 					<TextBlock Text="PALETTE" Style="{StaticResource Etiquette}" Margin="0,16,0,0" />
-					<TextBlock Text="{Binding CodePalette}" FontSize="16" FontWeight="Bold" Margin="0,3,0,0" />
-					<TextBlock Text="{Binding DescriptionPalette}" FontSize="10" Margin="0,3,0,0"
-					           Foreground="{StaticResource MutedBrush}" />
+					<TextBlock x:Name="txtNumPalette" Text="-" FontSize="16" FontWeight="Bold"
+			           Margin="0,3,0,0" Foreground="{StaticResource AccentBrush}" />
 
 					<Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,14" />
 
 					<!-- Étape 1 : prise -->
 					<StackPanel Orientation="Horizontal">
-						<TextBlock Text="✓" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"
-						           Width="22" VerticalAlignment="Top" />
-						<StackPanel>
-							<TextBlock Text="Prise confirmée" FontSize="10" FontWeight="SemiBold" />
-							<TextBlock Text="{Binding EmplacementPrise}" FontSize="9" Margin="0,2,0,0"
-							           Foreground="{StaticResource MutedBrush}" />
-						</StackPanel>
+						<TextBlock Text="01" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+				           Width="22" VerticalAlignment="Top" />
+						<TextBlock Text="Prendre la palette à l'emplacement" FontSize="10" FontWeight="SemiBold" />
 					</StackPanel>
+					<TextBlock x:Name="txtEmplacementPrise" Text="-" FontSize="26" FontWeight="Bold"
+			           Margin="22,2,0,0" />
 
 					<!-- Étape 2 : dépose -->
 					<StackPanel Orientation="Horizontal" Margin="0,14,0,0">
 						<TextBlock Text="02" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
-						           Width="22" VerticalAlignment="Top" />
+				           Width="22" VerticalAlignment="Top" />
 						<TextBlock Text="Déposer à l'emplacement" FontSize="10" FontWeight="SemiBold" />
 					</StackPanel>
-					<TextBlock Text="{Binding EmplacementDepose}" FontSize="26" FontWeight="Bold"
-					           Margin="22,2,0,0" />
+					<TextBlock x:Name="txtEmplacementDepose" Text="-" FontSize="26" FontWeight="Bold"
+			           Margin="22,2,0,0" />
 
-					<TextBlock Text="Emplacement scanné" FontSize="10" FontWeight="SemiBold" Margin="0,16,0,6" />
-					<Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Height="38">
-						<Grid Margin="12,0">
-							<TextBox x:Name="txtScan" Text="{Binding EmplacementScanne, UpdateSourceTrigger=PropertyChanged}"
-							         BorderThickness="0" Background="Transparent" FontSize="11"
-							         VerticalContentAlignment="Center" HorizontalAlignment="Left" MinWidth="120" />
-							<TextBlock Text="{Binding ControleTexte}" FontSize="10" HorizontalAlignment="Right"
-							           VerticalAlignment="Center" Foreground="{StaticResource GreenBrush}" />
-						</Grid>
-					</Border>
-
-					<Button Content="Confirmer la dépose   F8" Height="38" Margin="0,12,0,0"
-					        Style="{StaticResource BoutonPrincipal}" />
+					<Button Content="Confirmer la dépose" Height="38" Margin="0,20,0,0"
+			        Style="{StaticResource BoutonPrincipal}" />
 				</StackPanel>
 			</StackPanel>
 		</Border>
 
+		<!-- ===== PIED DE PAGE ===== -->
 		<!-- ===== PIED DE PAGE ===== -->
 		<TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding DernierMouvementTexte}" FontSize="10"
 		           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />

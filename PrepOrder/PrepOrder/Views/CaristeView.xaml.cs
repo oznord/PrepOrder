@@ -31,7 +31,6 @@ namespace PrepOrder.Views
         {
             InitializeComponent();
 			_idUtilisateurConnecte = utilisateurConnecte;
-			Loaded += CaristeView_Loaded;
 		}
 
 		//On charge les zones
@@ -40,7 +39,64 @@ namespace PrepOrder.Views
 			await chargerZone();
 			await ChargerDemandesAsync();
 		}
-		
+
+		//Quand le cariste sélectionne une demande, on remplit le panneau de droite
+		private async void grilleMouvements_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		{
+			//Si aucune demande n'est sélectionnée (ex : liste rechargée), on vide le panneau
+			if (grilleMouvements.SelectedItem is not DemandeEnAttente demande)
+			{
+				ViderPanneau();
+				return;
+			}
+
+			try
+			{
+				PaletteData paletteData = new PaletteData();
+				//On récupère les palettes disponibles car elles contiennent les infos qu'on souhaite afficher à droite et qu'on a pas encore
+				List<PaletteDisponible> palettes =
+					await paletteData.GetPalettesDisponiblesAsync(demande.IdProduit);
+
+				if (palettes.Count == 0)
+				{
+					//Aucune palette stockée pour ce produit
+					txtNumPalette.Text = "Aucune palette stockée";
+					txtEmplacementPrise.Text = "-";
+				}
+				else
+				{
+					//Les palettes sont triées par date de réception : on prend la plus ancienne
+					PaletteDisponible palette = palettes[0];
+
+					txtNumPalette.Text = "N° " + palette.IdPalette;
+					txtEmplacementPrise.Text =
+						$"A{palette.NumeroAllee:D2}_E{palette.Etage:D2}_{palette.NumeroEmplacement:D2}";
+				}
+
+				//La destination est déjà dans la demande sélectionnée
+				txtEmplacementDepose.Text = demande.CodeEmplacement;
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer la palette à descendre.\n\n{exception.Message}",
+					"Erreur de chargement de la palette",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
+		}
+
+		//Remet le panneau de droite à vide
+		private void ViderPanneau()
+		{
+			txtNumPalette.Text = "-";
+			txtEmplacementPrise.Text = "-";
+			txtEmplacementDepose.Text = "-";
+		}
+
+
+
+
 
 		public async Task chargerZone()
 		{
@@ -88,6 +144,11 @@ namespace PrepOrder.Views
 					await _demandePaletteData.GetDemandesEnAttenteAsync(idZone);
 
 				grilleMouvements.ItemsSource = demandes;
+				//On sélectionne la première demande pour remplir directement le panneau
+				if (demandes.Count > 0)
+				{
+					grilleMouvements.SelectedIndex = 0;
+				}
 			}
 			catch (SqlException exception)
 			{
