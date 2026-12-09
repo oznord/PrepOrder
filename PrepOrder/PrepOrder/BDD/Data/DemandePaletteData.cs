@@ -100,6 +100,26 @@ namespace PrepOrder.BDD.Data
 			return demandes;
 		}
 
+		// Confirmer la dépose d'une palette
+		public async Task ConfirmerDeposeAsync(ConfirmationDepose confirmation)
+		{
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync();
+
+			await using SqlCommand command =
+				new SqlCommand("PRC_CONFIRMER_DEPOSE", connection);
+
+			command.CommandType = CommandType.StoredProcedure;
+
+			//On ajoute les paramètres pour les envoyer dans la procédure
+			command.Parameters.Add("@idDemande", SqlDbType.Int).Value = confirmation.IdDemande;
+			command.Parameters.Add("@idUtilisateurCariste", SqlDbType.Int).Value = confirmation.IdUtilisateurCariste;
+			command.Parameters.Add("@idPalette", SqlDbType.Int).Value = confirmation.IdPalette;
+
+			//Exécute la requête sans retourner les lignes de résultat
+			await command.ExecuteNonQueryAsync();
+		}
+
 
 
 

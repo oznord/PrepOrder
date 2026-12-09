@@ -101,10 +101,6 @@ namespace PrepOrder.Views
 			txtEmplacementDepose.Text = "-";
 		}
 
-
-
-
-
 		public async Task chargerZone()
 		{
 			try
@@ -172,5 +168,89 @@ namespace PrepOrder.Views
 		{
 			await ChargerDemandesAsync();
 		}
+
+
+		// Action lorsque le Cariste confirme la dépose
+		private async void btnConfirmerDepose_Click(object sender, RoutedEventArgs e)
+		{
+			///////////////// VERIFS BASIQUES /////////////////
+			// Vérifier qu'une demande est sélectionnée
+			if (grilleMouvements.SelectedItem is not DemandeEnAttente demande)
+			{
+				MessageBox.Show(
+					"Veuillez sélectionner une demande.",
+					"Aucune demande sélectionnée",
+					MessageBoxButton.OK,
+					MessageBoxImage.Warning);
+				return;
+			}
+
+			// Vérifier qu'un cariste est connecté
+			if (!_idUtilisateurConnecte.HasValue)
+			{
+				MessageBox.Show(
+					"Impossible de récupérer l'identifiant du cariste connecté.",
+					"Erreur",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+				return;
+			}
+
+			// Vérifier qu'une palette est disponible
+			if (!_idPaletteSelectionnee.HasValue)
+			{
+				MessageBox.Show(
+					"Aucune palette disponible pour cette demande.",
+					"Palette indisponible",
+					MessageBoxButton.OK,
+					MessageBoxImage.Warning);
+				return;
+			}
+
+			// Demander confirmation avant de traiter la demande
+			MessageBoxResult resultat = MessageBox.Show(
+				"Voulez-vous confirmer la dépose de cette palette ?",
+				"Confirmation de dépose",
+				MessageBoxButton.YesNo,
+				MessageBoxImage.Question);
+
+			if (resultat != MessageBoxResult.Yes)
+			{
+				return;
+			}
+			///////////////// FIN VERIFS BASIQUES /////////////////
+
+			// COEUR DE LA LOGIQUE DU BOUTON //
+			try
+			{
+				// Création de l'objet de la classe DTO pour l'envoyer ensuite dans la méthode exécutant la procédure
+				ConfirmationDepose confirmation = new ConfirmationDepose(
+					demande.IdDemande,
+					_idUtilisateurConnecte.Value,
+					_idPaletteSelectionnee.Value
+				);
+
+				// Appel de la méthode qui exécute la procédure SQL
+				await _demandePaletteData.ConfirmerDeposeAsync(confirmation);
+
+				MessageBox.Show(
+					"La dépose a été confirmée avec succès.",
+					"Dépose confirmée",
+					MessageBoxButton.OK,
+					MessageBoxImage.Information);
+
+				// Recharger les demandes pour retirer celle qui vient d'être traitée
+				await ChargerDemandesAsync();
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de confirmer la dépose.\n\n{exception.Message}",
+					"Erreur de confirmation",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
+		}
+
 	}
 }

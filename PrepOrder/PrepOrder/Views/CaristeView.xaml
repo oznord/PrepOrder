@@ -330,7 +330,8 @@
 			           Margin="22,2,0,0" />
 
 					<Button Content="Confirmer la dépose" Height="38" Margin="0,20,0,0"
-			        Style="{StaticResource BoutonPrincipal}" />
+							Style="{StaticResource BoutonPrincipal}"
+							Click="btnConfirmerDepose_Click" />
 				</StackPanel>
 			</StackPanel>
 		</Border>
