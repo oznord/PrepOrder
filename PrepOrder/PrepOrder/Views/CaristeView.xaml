@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="PrepOrder.Views.CaristeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 Loaded="CaristeView_Loaded">
 
 	<UserControl.Resources>
 		<SolidColorBrush x:Key="GreenBrush" Color="#FF387858" />
@@ -194,13 +195,11 @@
 						<ComboBoxItem Content="Réappro." />
 						<ComboBoxItem Content="Transfert" />
 					</ComboBox>
-					<ComboBox x:Name="cboZone" Grid.Column="2" Height="28" SelectedIndex="0" FontSize="10"
-					          VerticalContentAlignment="Center">
-						<ComboBoxItem Content="Zone : Toutes" />
-						<ComboBoxItem Content="Sec" />
-						<ComboBoxItem Content="DPH" />
-						<ComboBoxItem Content="Liquide" />
-					</ComboBox>
+					<ComboBox x:Name="cboZone"
+						Grid.Column="2"
+						Height="28"
+						FontSize="10"
+						VerticalContentAlignment="Center"/>
 					<ComboBox x:Name="cboPriorite" Grid.Column="4" Height="28" SelectedIndex="0" FontSize="10"
 					          VerticalContentAlignment="Center">
 						<ComboBoxItem Content="Priorité : Toutes" />
