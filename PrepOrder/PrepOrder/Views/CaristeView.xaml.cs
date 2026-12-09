@@ -27,6 +27,9 @@ namespace PrepOrder.Views
 		private readonly int? _idUtilisateurConnecte;
 		//Pour accéder aux données de la classe DTO associée
 		private readonly DemandePaletteData _demandePaletteData = new();
+		//On stock la palette sélectionnée dans la page pour l'envoyer en paramètre dans la procédure
+		//qui déplacera virtuellement une palette stockée vers le picking
+		private int? _idPaletteSelectionnee;
 		public CaristeView(int? utilisateurConnecte)
         {
             InitializeComponent();
@@ -68,6 +71,9 @@ namespace PrepOrder.Views
 					//Les palettes sont triées par date de réception : on prend la plus ancienne
 					PaletteDisponible palette = palettes[0];
 
+					//On stocke la valeur pour l'envoyer dans la procédure lors de la confirmation
+					_idPaletteSelectionnee = palette.IdPalette;		
+
 					txtNumPalette.Text = "N° " + palette.IdPalette;
 					txtEmplacementPrise.Text =
 						$"A{palette.NumeroAllee:D2}_E{palette.Etage:D2}_{palette.NumeroEmplacement:D2}";
@@ -89,6 +95,7 @@ namespace PrepOrder.Views
 		//Remet le panneau de droite à vide
 		private void ViderPanneau()
 		{
+			_idPaletteSelectionnee = null;		//reset de la variable
 			txtNumPalette.Text = "-";
 			txtEmplacementPrise.Text = "-";
 			txtEmplacementDepose.Text = "-";
