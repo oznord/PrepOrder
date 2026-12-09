@@ -1,16 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Net.NetworkInformation;
+using System.Security.Policy;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
+using PrepOrder.DTO;
 using PrepOrder.Models;
 
 namespace PrepOrder.BDD.Data
 {
     internal class DemandePaletteData
     {
+        //Récupérer toutes les palettes de la table
         public async Task<List<DemandePalette>> GetAllDemandesPaletteAsync(
             CancellationToken cancellationToken = default)
         {
@@ -55,5 +59,47 @@ namespace PrepOrder.BDD.Data
 
             return elements;
         }
-    }
+
+        //Fonction récupérant les demandes en attente pour le cariste
+		public async Task<List<DemandeEnAttente>> GetDemandesEnAttenteAsync(
+	        int? idZone = null, CancellationToken cancellationToken = default)
+		{
+			List<DemandeEnAttente> demandes = new List<DemandeEnAttente>();
+
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync(cancellationToken);
+
+			await using SqlCommand command =
+				new SqlCommand("PRC_GET_DEMANDE_PALETTE_EN_ATTENTE", connection);
+			command.CommandType = CommandType.StoredProcedure;
+
+			// NULL côté SQL = "toutes les zones"
+			command.Parameters.Add("@idZone", SqlDbType.Int).Value = (object?)idZone ?? DBNull.Value;
+
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+			while (await reader.ReadAsync(cancellationToken))
+			{
+				demandes.Add(new DemandeEnAttente
+				(
+					reader.GetInt32(reader.GetOrdinal("idDemande")),
+					reader.GetDateTime(reader.GetOrdinal("dateDemande")),
+					reader.GetInt32(reader.GetOrdinal("idProduit")),
+					reader.GetInt32(reader.GetOrdinal("idStatut")),
+					reader.GetString(reader.GetOrdinal("libelleStatut")),
+					reader.GetString(reader.GetOrdinal("nomProduit")),
+					reader.GetInt32(reader.GetOrdinal("idZone")), 
+					reader.GetString(reader.GetOrdinal("codeDestination")),
+					reader.GetString(reader.GetOrdinal("libelleZone"))
+				));
+			}
+
+			return demandes;
+		}
+
+
+
+
+
+	}
 }
