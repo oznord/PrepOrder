@@ -156,21 +156,22 @@ namespace PrepOrder.Views
 		// Bouton « Accueil » de la barre latérale
 		private void Button_Click(object sender, RoutedEventArgs e)
 		{
-			// PageContent.Content = null;
-			// PageContent.Visibility = Visibility.Collapsed;
-			// DashboardContent.Visibility = Visibility.Visible;
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
 			ActiverMenu(AccueilButton);
 		}
 
 		// Bouton « Préparateur de commandes »
 		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
 		{
-			if (_utilisateurConnecte is null) return;
-
-			// DashboardContent.Visibility = Visibility.Collapsed;
-			// PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
-			// PageContent.Visibility = Visibility.Visible;
-			ActiverMenu(PreparateurButton);
+			if (_utilisateurConnecte is not null)
+            {
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(PreparateurButton);
+			}
 		}
 
 		// Met en évidence le bouton de la page affichée
