@@ -19,6 +19,7 @@ namespace PrepOrder.DTO
         public int IdBon { get; set; }
         public int IdCommande { get; set; }
         public int IdZone { get; set; }
+        public int? IdUtilisateur { get; set; }
         public string Zone { get; set; } = string.Empty;
         public string Preparateur { get; set; } = string.Empty;
         public string Magasin { get; set; } = string.Empty;
@@ -31,6 +32,14 @@ namespace PrepOrder.DTO
         public DateTime? DateAssignation { get; set; }
         public DateTime? DateDebut { get; set; }
         public DateTime? DateFin { get; set; }
+    }
+
+    internal sealed class ActiviteAccueil
+    {
+        public DateTime Heure { get; set; }
+        public string Reference { get; set; } = string.Empty;
+        public string Evenement { get; set; } = string.Empty;
+        public string Detail { get; set; } = string.Empty;
     }
 
     internal sealed class CompteUtilisateur

@@ -161,39 +161,50 @@
 
                 <Grid Grid.Row="1">
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <TextBlock Text="Poste de travail" FontSize="26" FontWeight="SemiBold"
+                    <TextBlock x:Name="DashboardTitleText" Text="Bonjour" FontSize="26" FontWeight="SemiBold"
                                Foreground="#FF25292E" VerticalAlignment="Center" />
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,5">
                         <TextBlock x:Name="DateDuJourText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" />
-                        <TextBlock Text="  /  Tableau de bord opérationnel" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock x:Name="DashboardRoleText" Text="  /  Votre suivi opérationnel" FontSize="12" Foreground="{StaticResource MutedBrush}" />
                     </StackPanel>
-                    <TextBlock Text="Dernière actualisation : —" FontSize="10" Foreground="{StaticResource MutedBrush}"
-                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,7">
+                        <TextBlock x:Name="DashboardUpdateText" Text="Actualisation : —" FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <Button Content="Actualiser" Style="{StaticResource SmallActionButtonStyle}" Padding="10,4"
+                                Click="ActualiserDashboard_Click" />
+                    </StackPanel>
                 </Grid>
 
-                <!-- Les compteurs donnent un aperçu de l'activité; les tirets indiquent les données à connecter. -->
+                <!-- Ces compteurs montrent les éléments qui demandent le plus d'attention selon le rôle connecté. -->
                 <Border Grid.Row="2" Style="{StaticResource PanelStyle}">
                     <Grid Margin="0,13">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Margin="16,0"><TextBlock Text="Commandes du jour" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF25292E" Margin="0,2,0,0"/></StackPanel>
+                        <StackPanel Grid.Column="0" Margin="16,0"><TextBlock x:Name="DashboardKpi1Title" Text="À suivre" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="DashboardKpi1Value" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF25292E" Margin="0,2,0,0"/></StackPanel>
                         <Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" />
-                        <StackPanel Grid.Column="1" Margin="16,0"><TextBlock Text="Préparations en cours" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF25292E" Margin="0,2,0,0"/></StackPanel>
+                        <StackPanel Grid.Column="1" Margin="16,0"><TextBlock x:Name="DashboardKpi2Title" Text="En cours" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="DashboardKpi2Value" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF2877A8" Margin="0,2,0,0"/></StackPanel>
                         <Border Grid.Column="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" />
-                        <StackPanel Grid.Column="2" Margin="16,0"><TextBlock Text="Demandes de palettes" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF25292E" Margin="0,2,0,0"/></StackPanel>
+                        <StackPanel Grid.Column="2" Margin="16,0"><TextBlock x:Name="DashboardKpi3Title" Text="À vérifier" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="DashboardKpi3Value" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/></StackPanel>
                         <Border Grid.Column="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" />
-                        <StackPanel Grid.Column="3" Margin="16,0"><TextBlock Text="Signalements à traiter" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/></StackPanel>
+                        <StackPanel Grid.Column="3" Margin="16,0"><TextBlock x:Name="DashboardKpi4Title" Text="Terminées" FontSize="12" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="DashboardKpi4Value" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="#FF387858" Margin="0,2,0,0"/></StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- Au milieu : raccourcis et informations du compte actuellement connecté. -->
+                <!-- Au milieu : une action rapide et les informations du compte actuellement connecté. -->
                 <Grid Grid.Row="4">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
                     <Border Grid.Column="0" Style="{StaticResource PanelStyle}">
-                        <Grid Margin="10,8">
+                        <Grid Margin="16,12">
                             <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><TextBlock Text="Actions rapides" FontSize="13" FontWeight="SemiBold"/></Grid>
-                            <StackPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,10,0,0">
-                            </StackPanel>
+                            <TextBlock Text="Votre activité" FontSize="13" FontWeight="SemiBold" />
+                            <Grid Grid.Row="1" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <TextBlock x:Name="DashboardSummaryTitle" Text="Un résumé de votre activité" FontSize="15" FontWeight="SemiBold" Foreground="#FF25292E" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="DashboardSummaryText" Text="Chargement de vos informations..." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0" />
+                                </StackPanel>
+                                <Button x:Name="DashboardActionButton" Grid.Column="1" Content="Ouvrir mon espace" Style="{StaticResource SmallActionButtonStyle}"
+                                        VerticalAlignment="Center" Click="DashboardAction_Click" />
+                            </Grid>
                         </Grid>
                     </Border>
 
@@ -212,49 +223,48 @@
                     </Border>
                 </Grid>
 
-                <!-- Le journal est prêt à présenter les dernières actions quand il sera alimenté. -->
+                <!-- Les actions visibles ici proviennent des dates et statuts réellement enregistrés en base. -->
                 <Border Grid.Row="6" Style="{StaticResource PanelStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="40" />
-                            <RowDefinition Height="30" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <Grid Margin="10,0">
                             <TextBlock Text="Activité récente" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Content="Consulter le journal" Style="{StaticResource SmallActionButtonStyle}"
-                                    Height="30" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="DashboardActivityCountText" Text="Les dernières mises à jour de votre espace" FontSize="10"
+                                       Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
-                        <DataGrid Grid.Row="1" Grid.RowSpan="2" Margin="0,22,0,0"
-                                  AutoGenerateColumns="False" IsReadOnly="True"
-                                  CanUserAddRows="False" CanUserDeleteRows="False"
-                                  CanUserResizeRows="False" HeadersVisibility="Column"
-                                  GridLinesVisibility="Horizontal"
-                                  HorizontalGridLinesBrush="{StaticResource LineBrush}"
-                                  Background="White" BorderThickness="0"
-                                  RowBackground="White" AlternatingRowBackground="#FFF8F9FA"
-                                  FontSize="11" RowHeight="34" ColumnHeaderHeight="30">
-                            <DataGrid.ColumnHeaderStyle>
-                                <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="#FFE9EBEE" />
-                                    <Setter Property="Foreground" Value="#FF444950" />
-                                    <Setter Property="FontSize" Value="11" />
-                                    <Setter Property="FontWeight" Value="Normal" />
-                                    <Setter Property="Padding" Value="10,0" />
-                                    <Setter Property="BorderThickness" Value="0" />
-                                </Style>
-                            </DataGrid.ColumnHeaderStyle>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Heure" Width="65" />
-                                <DataGridTextColumn Header="Référence" Width="125" />
-                                <DataGridTextColumn Header="Événement" Width="*" />
-                                <DataGridTextColumn Header="Utilisateur" Width="150" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <TextBlock Grid.Row="2" Text="Aucune activité récente"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{StaticResource MutedBrush}" FontSize="12"
-                                   IsHitTestVisible="False" />
+                        <Grid Grid.Row="1">
+                            <DataGrid x:Name="DashboardActivitiesDataGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="{StaticResource LineBrush}"
+                                      Background="White" BorderThickness="0"
+                                      RowBackground="White" AlternatingRowBackground="#FFF8F9FA"
+                                      FontSize="11" RowHeight="34" ColumnHeaderHeight="30">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#FFE9EBEE" />
+                                        <Setter Property="Foreground" Value="#FF444950" />
+                                        <Setter Property="FontSize" Value="11" />
+                                        <Setter Property="FontWeight" Value="Normal" />
+                                        <Setter Property="Padding" Value="10,0" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                    </Style>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Heure" Binding="{Binding Heure, StringFormat={}{0:dd/MM HH:mm}}" Width="105" />
+                                    <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="125" />
+                                    <DataGridTextColumn Header="Événement" Binding="{Binding Evenement}" Width="*" />
+                                    <DataGridTextColumn Header="Détail" Binding="{Binding Detail}" Width="180" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="DashboardEmptyActivityText" Text="Aucune activité récente à afficher."
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                       IsHitTestVisible="False" />
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>
@@ -266,8 +276,8 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse x:Name="ConnectionStatusIndicator" Width="7" Height="7" Fill="#FF899099" Margin="0,0,7,0"/><TextBlock x:Name="ConnectionStatusText" Text="Vérification de la connexion..." FontSize="9" Foreground="{StaticResource MutedBrush}"/></StackPanel>
                 <TextBlock Grid.Column="1" Text="Base : prepOrder" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Text="Poste : —" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="Données en attente" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                <TextBlock Grid.Column="2" Text="Poste : Heudebouville" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DashboardFooterText" Grid.Column="3" Text="Suivi actualisé à l'ouverture" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0"/>
                 <TextBlock x:Name="DateStatutText" Grid.Column="4" Text="" FontSize="9" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
             </Grid>
         </Border>

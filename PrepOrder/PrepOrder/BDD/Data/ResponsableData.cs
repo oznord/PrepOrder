@@ -25,6 +25,7 @@ namespace PrepOrder.BDD.Data
                     IdBon = Convert.ToInt32(reader["idBon"]),
                     IdCommande = Convert.ToInt32(reader["idCommande"]),
                     IdZone = Convert.ToInt32(reader["idZone"]),
+                    IdUtilisateur = reader["idUtilisateur"] == DBNull.Value ? null : Convert.ToInt32(reader["idUtilisateur"]),
                     Zone = Convert.ToString(reader["libelleZone"]) ?? string.Empty,
                     Preparateur = Convert.ToString(reader["preparateur"]) ?? string.Empty,
                     Magasin = Convert.ToString(reader["nomMagasin"]) ?? string.Empty,
