@@ -341,8 +341,9 @@ namespace PrepOrder.Views
 			}
 
 			SignalementWindow fenetre =
-				new SignalementWindow($"{ligne.NomProduit} · {ligne.CodeEmplacement}")
-				{
+				new SignalementWindow($"{ligne.NomProduit} · {ligne.CodeEmplacement}", ligne.IdProduit)
+
+                {
 					Owner = Window.GetWindow(this)
 				};
 
@@ -383,9 +384,20 @@ namespace PrepOrder.Views
 			}
 		}
 
+		//Action du bouton "Voir les palettes"
+        private void btnPalettes_Click(object sender, RoutedEventArgs e)
+        {
+            if (_idUtilisateurConnecte is not int idUtilisateur) return;
+
+            new PalettesDisponiblesWindow(idUtilisateur)
+            {
+                Owner = Window.GetWindow(this)
+            }.ShowDialog();
+        }
 
 
 
 
-	}
+
+    }
 }

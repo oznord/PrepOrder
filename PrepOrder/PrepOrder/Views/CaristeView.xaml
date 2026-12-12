@@ -1,0 +1,346 @@
+﻿<UserControl x:Class="PrepOrder.Views.CaristeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="CaristeView_Loaded">
+
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="GreenBrush" Color="#FF387858" />
+		<SolidColorBrush x:Key="StripBrush" Color="#FFF1F2F4" />
+		<SolidColorBrush x:Key="SelectedRowBrush" Color="#FFFCECEF" />
+
+		<!-- Petite étiquette en majuscules (CONSIGNE, PALETTE...) -->
+		<Style x:Key="Etiquette" TargetType="TextBlock">
+			<Setter Property="FontSize" Value="9" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+		</Style>
+
+		<!-- Bouton principal rouge -->
+		<Style x:Key="BoutonPrincipal" TargetType="Button">
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="FontSize" Value="10" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Cursor" Value="Hand" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border x:Name="fond" Background="{StaticResource AccentBrush}">
+							<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="fond" Property="Background" Value="#FFB00826" />
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<!-- En-têtes de colonnes -->
+		<Style x:Key="EnteteColonne" TargetType="DataGridColumnHeader">
+			<Setter Property="Background" Value="{StaticResource StripBrush}" />
+			<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+			<Setter Property="FontSize" Value="10" />
+			<Setter Property="Padding" Value="10,8" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="HorizontalContentAlignment" Value="Left" />
+		</Style>
+
+		<!-- Cellules sans cadre de sélection -->
+		<Style x:Key="Cellule" TargetType="DataGridCell">
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="10,0" />
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="#FF202327" />
+			<Setter Property="FocusVisualStyle" Value="{x:Null}" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="DataGridCell">
+						<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+							<ContentPresenter VerticalAlignment="Center" />
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<!-- Lignes : sélection rosée + liseré rouge à gauche -->
+		<Style x:Key="Ligne" TargetType="DataGridRow">
+			<Setter Property="Background" Value="White" />
+			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+			<Setter Property="BorderThickness" Value="0,0,0,1" />
+			<Setter Property="FocusVisualStyle" Value="{x:Null}" />
+			<Style.Triggers>
+				<Trigger Property="IsMouseOver" Value="True">
+					<Setter Property="Background" Value="#FFF6F7F8" />
+				</Trigger>
+				<Trigger Property="IsSelected" Value="True">
+					<Setter Property="Background" Value="{StaticResource SelectedRowBrush}" />
+					<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- Texte rouge pour la priorité haute -->
+		<Style x:Key="TextePriorite" TargetType="TextBlock">
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding Priorite}" Value="Haute">
+					<Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+	</UserControl.Resources>
+
+	<Grid Margin="19,0,19,0">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="76" />   <!-- titre + bouton incident -->
+			<RowDefinition Height="56" />   <!-- indicateurs -->
+			<RowDefinition Height="12" />
+			<RowDefinition Height="*" />    <!-- tableau + mission -->
+			<RowDefinition Height="32" />   <!-- pied de page -->
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="12" />
+			<ColumnDefinition Width="290" />
+		</Grid.ColumnDefinitions>
+
+		<!-- ===== TITRE ===== -->
+		<StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+			<TextBlock Text="Gestion du stockage en hauteur" FontSize="20" FontWeight="SemiBold" Foreground="#FF202327" />
+			<TextBlock Text="{Binding FilAriane}" FontSize="10" Margin="0,4,0,0"
+			           Foreground="{StaticResource MutedBrush}" />
+		</StackPanel>
+
+		<Button Grid.Row="0" Grid.Column="2" Content="Signaler un incident   F6"
+		        Style="{StaticResource SmallButton}" FontWeight="SemiBold"
+		        Height="34" VerticalAlignment="Center" />
+
+		<!-- ===== INDICATEURS ===== -->
+		<Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource Panel}">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+					<TextBlock Text="{Binding NbATraiter}" FontSize="22" FontWeight="SemiBold" />
+					<TextBlock Text="Mouvements à traiter" FontSize="10" Margin="12,0,0,0"
+					           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+				</StackPanel>
+
+				<Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock Text="{Binding NbReappro}" FontSize="22" FontWeight="SemiBold" />
+						<TextBlock Text="Réapprovisionnements" FontSize="10" Margin="12,0,0,0"
+						           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+
+				<Border Grid.Column="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock Text="{Binding NbTransferts}" FontSize="22" FontWeight="SemiBold" />
+						<TextBlock Text="Transferts" FontSize="10" Margin="12,0,0,0"
+						           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+
+				<Border Grid.Column="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock Text="{Binding NbEnCours}" FontSize="22" FontWeight="SemiBold"
+						           Foreground="{StaticResource AccentBrush}" />
+						<TextBlock Text="Mission en cours" FontSize="10" Margin="12,0,0,0"
+						           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Border>
+
+		<!-- ===== COLONNE GAUCHE : filtres + mouvements + consigne ===== -->
+		<Grid Grid.Row="3" Grid.Column="0">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="10" />
+				<RowDefinition Height="*" />
+				<RowDefinition Height="10" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
+
+			<!-- Filtres -->
+			<Border Grid.Row="0" Background="{StaticResource StripBrush}"
+			        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
+				<Grid>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="8" />
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="8" />
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="8" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+
+					<ComboBox x:Name="cboZone" Grid.Column="2" Height="28" SelectedIndex="0" FontSize="10"
+					          VerticalContentAlignment="Center">
+					</ComboBox>
+
+					<Button Grid.Column="6" Content="Filtrer" Width="80" Height="28"
+					        Style="{StaticResource SmallButton}" FontWeight="SemiBold" Click="btnFiltrer_Click" />
+				</Grid>
+			</Border>
+
+			<!-- Tableau des mouvements -->
+			<Border Grid.Row="2" Style="{StaticResource Panel}">
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="38" />
+						<RowDefinition Height="*" />
+						<RowDefinition Height="36" />
+					</Grid.RowDefinitions>
+
+					<Grid Grid.Row="0" Margin="12,0">
+						<TextBlock Text="Mouvements de racks" FontSize="11" FontWeight="SemiBold"
+						           VerticalAlignment="Center" />
+						<TextBlock Text="Ordre : Dates croissantes" FontSize="10" HorizontalAlignment="Right"
+						           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+					</Grid>
+
+					<DataGrid x:Name="grilleMouvements" Grid.Row="1"
+					          SelectionChanged="grilleMouvements_SelectionChanged"
+					          AutoGenerateColumns="False"
+					          IsReadOnly="True"
+					          SelectionMode="Single"
+					          HeadersVisibility="Column"
+					          GridLinesVisibility="None"
+					          BorderThickness="0,1,0,0"
+					          BorderBrush="{StaticResource LineBrush}"
+					          Background="White"
+					          RowHeight="38"
+					          FontSize="10"
+					          CanUserAddRows="False"
+					          CanUserDeleteRows="False"
+					          CanUserResizeRows="False"
+					          CanUserReorderColumns="False"
+					          CanUserResizeColumns="False"
+					          CanUserSortColumns="False"
+					          ColumnHeaderStyle="{StaticResource EnteteColonne}"
+					          CellStyle="{StaticResource Cellule}"
+					          RowStyle="{StaticResource Ligne}">
+						<DataGrid.Columns>
+							<!-- Chevron rouge sur la ligne sélectionnée -->
+							<DataGridTemplateColumn Width="30">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate>
+										<TextBlock Text="›" FontSize="16" FontWeight="Bold"
+										           Foreground="{StaticResource AccentBrush}"
+										           VerticalAlignment="Center" HorizontalAlignment="Center"
+										           Visibility="Hidden">
+											<TextBlock.Style>
+												<Style TargetType="TextBlock">
+													<Setter Property="Visibility" Value="Hidden" />
+													<Style.Triggers>
+														<DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+															<Setter Property="Visibility" Value="Visible" />
+														</DataTrigger>
+													</Style.Triggers>
+												</Style>
+											</TextBlock.Style>
+										</TextBlock>
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+
+							<DataGridTextColumn Header="Référence"   Binding="{Binding IdDemande}"       Width="0.8*" />
+							<DataGridTextColumn Header="Produit"     Binding="{Binding NomProduit}"      Width="1.4*" />
+							<DataGridTextColumn Header="Quantité"    Binding="{Binding QuantitePalette, TargetNullValue='Aucune quantité disponible'}" Width="0.9*" />
+							<DataGridTextColumn Header="Zone"        Binding="{Binding LibelleZone}"     Width="0.8*" />
+							<DataGridTextColumn Header="Destination" Binding="{Binding CodeEmplacement}" Width="1.2*" />
+							<DataGridTextColumn Header="Statut"      Binding="{Binding LibelleStatut}"   Width="1*" />
+							<DataGridTextColumn Header="Date de demande"  Binding="{Binding DateDemande, StringFormat={}{0:dd/MM/yyyy HH:mm}}"   Width="1*" />
+						</DataGrid.Columns>
+					</DataGrid>
+
+					<Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+						<Grid Margin="12,0">
+							<TextBlock Text="{Binding ResumeMouvements}" FontSize="10"
+							           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+								<Button Content="‹" Width="22" Height="22" Background="Transparent"
+								        BorderThickness="0" Foreground="{StaticResource MutedBrush}" />
+								<TextBlock Text="{Binding PageTexte}" FontSize="10" Margin="8,0"
+								           VerticalAlignment="Center" />
+								<Button Content="›" Width="22" Height="22" Background="Transparent"
+								        BorderThickness="0" Foreground="{StaticResource MutedBrush}" />
+							</StackPanel>
+						</Grid>
+					</Border>
+				</Grid>
+			</Border>
+
+			<!-- Consigne -->
+			<Border Grid.Row="4" Background="{StaticResource StripBrush}"
+			        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,8">
+				<StackPanel>
+					<TextBlock Text="CONSIGNE" Style="{StaticResource Etiquette}" />
+					<TextBlock Text="Scannez la palette à la prise, puis l'emplacement à la dépose."
+					           FontSize="10" Margin="0,3,0,0" TextWrapping="Wrap" />
+				</StackPanel>
+			</Border>
+		</Grid>
+
+		<!-- ===== COLONNE DROITE : mission en cours ===== -->
+		<Border Grid.Row="3" Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top">
+			<StackPanel>
+
+				<Border Background="{StaticResource StripBrush}" Padding="14,10"
+		        BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+					<TextBlock Text="Mission en cours" FontSize="10" FontWeight="SemiBold" />
+				</Border>
+
+				<StackPanel Margin="16,14,16,16">
+					<TextBlock Text="Déplacement de rack" FontSize="18" FontWeight="SemiBold" />
+
+					<TextBlock Text="PALETTE" Style="{StaticResource Etiquette}" Margin="0,16,0,0" />
+					<TextBlock x:Name="txtNumPalette" Text="-" FontSize="16" FontWeight="Bold"
+			           Margin="0,3,0,0" Foreground="{StaticResource AccentBrush}" />
+
+					<Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,14" />
+
+					<!-- Étape 1 : prise -->
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="01" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+				           Width="22" VerticalAlignment="Top" />
+						<TextBlock Text="Prendre la palette à l'emplacement" FontSize="10" FontWeight="SemiBold" />
+					</StackPanel>
+					<TextBlock x:Name="txtEmplacementPrise" Text="-" FontSize="26" FontWeight="Bold"
+			           Margin="22,2,0,0" />
+
+					<!-- Étape 2 : dépose -->
+					<StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+						<TextBlock Text="02" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+				           Width="22" VerticalAlignment="Top" />
+						<TextBlock Text="Déposer à l'emplacement" FontSize="10" FontWeight="SemiBold" />
+					</StackPanel>
+					<TextBlock x:Name="txtEmplacementDepose" Text="-" FontSize="26" FontWeight="Bold"
+			           Margin="22,2,0,0" />
+
+					<Button Content="Confirmer la dépose" Height="38" Margin="0,20,0,0"
+							Style="{StaticResource BoutonPrincipal}"
+							Click="btnConfirmerDepose_Click" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<!-- ===== PIED DE PAGE ===== -->
+		<!-- ===== PIED DE PAGE ===== -->
+		<TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding DernierMouvementTexte}" FontSize="10"
+		           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+		<TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Mission.MessageControle}" FontSize="9"
+		           VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" />
+	</Grid>
+</UserControl>

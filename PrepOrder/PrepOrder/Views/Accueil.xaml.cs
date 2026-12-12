@@ -7,6 +7,8 @@ using PrepOrder.BDD;
 using PrepOrder.BDD.Data;
 using PrepOrder.Models;
 
+using BCrypt.Net;
+
 namespace PrepOrder.Views
 {
     public partial class Accueil : Window
@@ -23,8 +25,8 @@ namespace PrepOrder.Views
             InitializeComponent();
             _utilisateurConnecte = utilisateurConnecte;
 
-            // Afficher la date du jour
-            CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
+			// Afficher la date du jour
+			CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
             string today = DateTime.Today.ToString("dddd d MMMM yyyy", frenchCulture);
             DateDuJourText.Text = char.ToUpper(today[0], frenchCulture) + today[1..];
             DateStatutText.Text = DateTime.Today.ToString("dd/MM/yyyy", frenchCulture);
@@ -130,9 +132,9 @@ namespace PrepOrder.Views
             if (roleUser != null)
             {
                 // Utiliser le libellé du rôle depuis la BDD
-                ResponsableButton.Visibility = (roleUser.IdRole == 1) ? Visibility.Visible : Visibility.Collapsed;
-                PreparateurButton.Visibility = (roleUser.IdRole == 3) ? Visibility.Visible : Visibility.Collapsed;
-                CaristerButton.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
+                //btnResponsable.Visibility = (roleUser.IdRole == 1) ? Visibility.Visible : Visibility.Collapsed;
+                btnPreparateur.Visibility = (roleUser.IdRole == 3) ? Visibility.Visible : Visibility.Collapsed;
+                btnCariste.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 
@@ -156,21 +158,34 @@ namespace PrepOrder.Views
 		// Bouton « Accueil » de la barre latérale
 		private void Button_Click(object sender, RoutedEventArgs e)
 		{
-			// PageContent.Content = null;
-			// PageContent.Visibility = Visibility.Collapsed;
-			// DashboardContent.Visibility = Visibility.Visible;
-			ActiverMenu(AccueilButton);
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
+			ActiverMenu(btnAccueil);
 		}
 
 		// Bouton « Préparateur de commandes »
 		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
 		{
-			if (_utilisateurConnecte is null) return;
+			if (_utilisateurConnecte is not null)
+            {
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(btnPreparateur);
+			}			
+		}
 
-			// DashboardContent.Visibility = Visibility.Collapsed;
-			// PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
-			// PageContent.Visibility = Visibility.Visible;
-			ActiverMenu(PreparateurButton);
+		// Bouton « Cariste »
+		private void CaristeButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is not null) 
+            {
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new CaristeView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(btnCariste);
+			}
 		}
 
 		// Met en évidence le bouton de la page affichée
@@ -180,7 +195,7 @@ namespace PrepOrder.Views
 			Brush texteActif = Brushes.White;
 			Brush texteNormal = new SolidColorBrush(Color.FromRgb(0xD2, 0xD5, 0xD9));
 
-			foreach (Button bouton in new[] { AccueilButton, PreparateurButton })
+			foreach (Button bouton in new[] { btnAccueil, btnPreparateur, btnCariste })
 			{
 				bool estActif = ReferenceEquals(bouton, actif);
 				bouton.Background = estActif ? fondActif : Brushes.Transparent;
