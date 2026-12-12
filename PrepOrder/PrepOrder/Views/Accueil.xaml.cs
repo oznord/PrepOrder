@@ -53,39 +53,43 @@ namespace PrepOrder.Views
 		private async void Accueil_Loaded(object sender, RoutedEventArgs e)
 		{
 			try
-            {
-                // Vérifier la connexion à la base de données
-                try
-                {
-                    SqlConnection connection = await Connexion.OpenConnectionAsync();
-                    ConnectionStatusText.Text = "Connecté au serveur";
-                    ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(56, 120, 88));
-                    ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(56, 120, 88));
-                    connection.Close();
-                }
-                catch (SqlException ex)
-                {
-                    ConnectionStatusText.Text = "Non connecté au serveur";
-                    ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
-                    ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
-                    MessageBox.Show($"Erreur de connexion SQL: {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+			{
+				// Vérifier la connexion à la base de données
+				bool connexionOk = false;
+				try
+				{
+					SqlConnection connection = await Connexion.OpenConnectionAsync();
+					ConnectionStatusText.Text = "Connecté au serveur";
+					ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(56, 120, 88));
+					ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(56, 120, 88));
+					connection.Close();
+					connexionOk = true;
+				}
+				catch (SqlException ex)
+				{
+					ConnectionStatusText.Text = "Non connecté au serveur";
+					ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
+					ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
+					MessageBox.Show($"Erreur de connexion SQL: {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+				}
 
-                }
+				if (connexionOk)
+				{
+					// Charger les rôles depuis la BDD
+					await ChargerRoles();
 
-                // Charger les rôles depuis la BDD
-                await ChargerRoles();
+					// Afficher le rôle de l'utilisateur
+					AfficherRoleUser();
 
-                // Afficher le rôle de l'utilisateur
-                AfficherRoleUser();
-
-                // Afficher/masquer le menu selon le rôle
-                await AfficherMenuSelon();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Erreur lors du chargement: {ex.Message}\n\n{ex.StackTrace}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+					// Afficher/masquer le menu selon le rôle
+					await AfficherMenuSelon();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show($"Erreur lors du chargement: {ex.Message}\n\n{ex.StackTrace}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+			}
+		}
 
         // Les rôles viennent de la base pour que leur nom affiché reste à jour.
         private async Task ChargerRoles()
