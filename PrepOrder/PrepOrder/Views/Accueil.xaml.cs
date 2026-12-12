@@ -11,6 +11,7 @@ namespace PrepOrder.Views
 {
     public partial class Accueil : Window
     {
+        // Ces informations servent à personnaliser l'accueil et à adapter le menu au rôle.
         private Utilisateur? _utilisateurConnecte;
         private List<Role> _roles = new List<Role>();
 
@@ -18,6 +19,7 @@ namespace PrepOrder.Views
         {
         }
 
+        // Après la connexion, on reçoit le compte pour afficher son nom et sa zone.
         internal Accueil(Utilisateur? utilisateurConnecte)
         {
             InitializeComponent();
@@ -47,9 +49,10 @@ namespace PrepOrder.Views
 			}
 		}
 
+		// À l'ouverture, on vérifie la base puis on prépare le menu selon le rôle.
 		private async void Accueil_Loaded(object sender, RoutedEventArgs e)
-        {
-            try
+		{
+			try
             {
                 // Vérifier la connexion à la base de données
                 try
@@ -66,7 +69,7 @@ namespace PrepOrder.Views
                     ConnectionStatusText.Foreground = new SolidColorBrush(Color.FromRgb(137, 144, 153));
                     ConnectionStatusIndicator.Fill = new SolidColorBrush(Color.FromRgb(137, 144, 153));
                     MessageBox.Show($"Erreur de connexion SQL: {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+
                 }
 
                 // Charger les rôles depuis la BDD
@@ -84,6 +87,7 @@ namespace PrepOrder.Views
             }
         }
 
+        // Les rôles viennent de la base pour que leur nom affiché reste à jour.
         private async Task ChargerRoles()
         {
             try
@@ -97,6 +101,7 @@ namespace PrepOrder.Views
             }
         }
 
+        // On retrouve le rôle de la personne connectée parmi les rôles chargés.
         private void AfficherRoleUser()
         {
             Role roleUser = null;
@@ -122,6 +127,7 @@ namespace PrepOrder.Views
             }
         }
 
+        // Chaque bouton de module est affiché seulement au rôle qui peut l'utiliser.
         private async Task AfficherMenuSelon()
         {
             RoleData roleData = new RoleData();
@@ -136,6 +142,7 @@ namespace PrepOrder.Views
             }
         }
 
+        // On efface les infos du compte avant de revenir à l'écran d'identification.
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
             _utilisateurConnecte = null;
@@ -156,21 +163,37 @@ namespace PrepOrder.Views
 		// Bouton « Accueil » de la barre latérale
 		private void Button_Click(object sender, RoutedEventArgs e)
 		{
-			// PageContent.Content = null;
-			// PageContent.Visibility = Visibility.Collapsed;
-			// DashboardContent.Visibility = Visibility.Visible;
+			// On vide le module affiché pour revenir au tableau de bord.
+			PageContent.Content = null;
+			PageContent.Visibility = Visibility.Collapsed;
+			DashboardContent.Visibility = Visibility.Visible;
 			ActiverMenu(AccueilButton);
+		}
+
+		// Bouton « Responsable »
+		private void ResponsableButton_Click(object sender, RoutedEventArgs e)
+		{
+			// Le module prend la place du tableau d'accueil dans la même fenêtre.
+			if (_utilisateurConnecte != null)
+			{
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new ResponsableView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(ResponsableButton);
+			}
 		}
 
 		// Bouton « Préparateur de commandes »
 		private void PreparateurButton_Click(object sender, RoutedEventArgs e)
 		{
-			if (_utilisateurConnecte is null) return;
-
-			// DashboardContent.Visibility = Visibility.Collapsed;
-			// PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
-			// PageContent.Visibility = Visibility.Visible;
-			ActiverMenu(PreparateurButton);
+			// L'identifiant du compte permet au préparateur de charger ses commandes.
+			if (_utilisateurConnecte != null)
+			{
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(PreparateurButton);
+			}
 		}
 
 		// Met en évidence le bouton de la page affichée
@@ -180,7 +203,7 @@ namespace PrepOrder.Views
 			Brush texteActif = Brushes.White;
 			Brush texteNormal = new SolidColorBrush(Color.FromRgb(0xD2, 0xD5, 0xD9));
 
-			foreach (Button bouton in new[] { AccueilButton, PreparateurButton })
+			foreach (Button bouton in new[] { AccueilButton, ResponsableButton, PreparateurButton })
 			{
 				bool estActif = ReferenceEquals(bouton, actif);
 				bouton.Background = estActif ? fondActif : Brushes.Transparent;

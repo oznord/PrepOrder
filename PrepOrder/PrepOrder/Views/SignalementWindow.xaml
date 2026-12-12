@@ -6,9 +6,11 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#FFF1F2F4">
+	<!-- Le produit concerné est rappelé en haut pour éviter de signaler la mauvaise ligne. -->
 	<StackPanel Margin="20">
 		<TextBlock x:Name="txtArticle" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
 
+		<!-- On choisit une catégorie, puis on peut ajouter des précisions dans le commentaire. -->
 		<TextBlock Text="Type de problème" FontSize="10" Margin="0,14,0,4" />
 		<ComboBox x:Name="cboType" SelectedIndex="0" Height="28">
 			<ComboBoxItem Content="Manquant" />

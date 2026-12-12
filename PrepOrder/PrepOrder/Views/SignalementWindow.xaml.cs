@@ -5,12 +5,14 @@ namespace PrepOrder.Views
 {
 	public partial class SignalementWindow : Window
 	{
+		// Ces propriétés transmettent le choix et le texte saisis à la page appelante.
 		public string TypeProbleme =>
 			((ComboBoxItem)cboType.SelectedItem).Content.ToString() ?? "Autre";
 
 		public string? Commentaire =>
 			string.IsNullOrWhiteSpace(txtCommentaire.Text) ? null : txtCommentaire.Text.Trim();
 
+		// Le nom de l'article reçu permet de le rappeler dans la fenêtre de signalement.
 		public SignalementWindow(string article)
 		{
 			InitializeComponent();
@@ -26,7 +28,7 @@ namespace PrepOrder.Views
 					"Signalement incomplet",
 					MessageBoxButton.OK,
 					MessageBoxImage.Warning);
-				return;
+
 			}
 
 			DialogResult = true;

@@ -11,6 +11,7 @@
         <SolidColorBrush x:Key="MutedBrush" Color="#FF737982" />
         <SolidColorBrush x:Key="LineBrush" Color="#FFD9DDE2" />
 
+        <!-- Ces styles gardent les mêmes couleurs et boutons dans toute la fenêtre. -->
         <Style x:Key="SideNavButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="46" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -60,6 +61,7 @@
         </Style>
     </Window.Resources>
 
+    <!-- La fenêtre est organisée en barre du haut, espace de travail et barre d'état. -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="50" />
@@ -68,6 +70,7 @@
             <RowDefinition Height="26" />
         </Grid.RowDefinitions>
 
+        <!-- En haut, on retrouve le logo, le nom de l'application et l'utilisateur connecté. -->
         <Border Grid.Row="0" Background="#FFF8F9FA" BorderBrush="#FFD9DDE2" BorderThickness="0,0,0,1">
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions>
@@ -95,6 +98,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!-- Le menu latéral permet de changer de page ou de fermer sa session. -->
             <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -115,7 +119,7 @@
                         <Button x:Name="AccueilButton" Style="{StaticResource SideNavButtonStyle}" Background="#FF373B40" Foreground="White" Click="Button_Click">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⌂" FontSize="16"/><TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/></Grid>
                         </Button>
-                        <Button x:Name="ResponsableButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
+                        <Button x:Name="ResponsableButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0" Click="ResponsableButton_Click">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="▦" FontSize="13"/><TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/></Grid>
                         </Button>
                         <Button x:Name="PreparateurButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
@@ -142,6 +146,7 @@
                 </Grid>
             </Border>
 
+			<!-- Les autres modules s'affichent ici; le tableau d'accueil est visible au départ. -->
 			<ContentControl x:Name="PageContent" Grid.Column="1" Visibility="Collapsed" />
 			<Grid x:Name="DashboardContent" Grid.Column="1" Margin="20,0,20,0">
                 <Grid.RowDefinitions>
@@ -153,12 +158,6 @@
                     <RowDefinition Height="12" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-
-                <Border Grid.Row="0" Width="130" HorizontalAlignment="Left" Background="White"
-                        BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,0,0,2">
-                    <TextBlock Text="Accueil" FontSize="12" FontWeight="SemiBold"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
 
                 <Grid Grid.Row="1">
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -172,6 +171,7 @@
                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                 </Grid>
 
+                <!-- Les compteurs donnent un aperçu de l'activité; les tirets indiquent les données à connecter. -->
                 <Border Grid.Row="2" Style="{StaticResource PanelStyle}">
                     <Grid Margin="0,13">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -185,6 +185,7 @@
                     </Grid>
                 </Border>
 
+                <!-- Au milieu : raccourcis et informations du compte actuellement connecté. -->
                 <Grid Grid.Row="4">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
                     <Border Grid.Column="0" Style="{StaticResource PanelStyle}">
@@ -211,6 +212,7 @@
                     </Border>
                 </Grid>
 
+                <!-- Le journal est prêt à présenter les dernières actions quand il sera alimenté. -->
                 <Border Grid.Row="6" Style="{StaticResource PanelStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -258,6 +260,7 @@
             </Grid>
         </Grid>
 
+        <!-- La barre du bas affiche la connexion, la base et la date du jour. -->
         <Border Grid.Row="3" Background="#FFE7E9EC" BorderBrush="#FFD0D4D9" BorderThickness="0,1,0,0">
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
