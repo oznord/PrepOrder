@@ -111,19 +111,46 @@
                                    Foreground="#FFB5BAC0" />
                     </StackPanel>
                     <Border Grid.Row="1" Background="#FF292D32" />
-                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                        <Button x:Name="AccueilButton" Style="{StaticResource SideNavButtonStyle}" Background="#FF373B40" Foreground="White" Click="Button_Click">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⌂" FontSize="16"/><TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/></Grid>
+					<StackPanel Grid.Row="2" Margin="0,12,0,0">
+						<Button x:Name="btnAccueil" Style="{StaticResource SideNavButtonStyle}" Click="Button_Click">
+							<Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="⌂" FontSize="16"/>
+                                <TextBlock Grid.Column="1" Text="Accueil" VerticalAlignment="Center"/>
+                            </Grid>
                         </Button>
-                        <Button x:Name="ResponsableButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="▦" FontSize="13"/><TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/></Grid>
+                        <Button Style="{StaticResource SideNavButtonStyle}" Margin="0,6,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="▦" FontSize="13"/>
+                                <TextBlock Grid.Column="1" Text="Responsable" VerticalAlignment="Center"/>
+                            </Grid>
                         </Button>
-                        <Button x:Name="PreparateurButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⬡" FontSize="13"/><TextBlock Grid.Column="1" Text="Préparateur de commandes" TextWrapping="Wrap" VerticalAlignment="Center"/></Grid>
+                        <Button x:Name="btnPreparateur" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Height="45" Click="PreparateurButton_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="⬡" FontSize="13"/>
+                                <TextBlock Grid.Column="1" Text="Préparateur de commandes" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
                         </Button>
-                        <Button x:Name="CaristerButton" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="⇄" FontSize="14"/><TextBlock Grid.Column="1" Text="Cariste" VerticalAlignment="Center"/></Grid>
-                        </Button>
+						<Button x:Name="btnCariste" Style="{StaticResource SideNavButtonStyle}" Margin="0,5,0,0" Click="CaristeButton_Click">
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="22"/>
+									<ColumnDefinition Width="*"/>
+								</Grid.ColumnDefinitions>
+								<TextBlock Text="⇄" FontSize="14"/>
+								<TextBlock Grid.Column="1" Text="Cariste" VerticalAlignment="Center"/>
+							</Grid>
+						</Button>
                     </StackPanel>
                     <StackPanel Grid.Row="3" Margin="12,0,12,0" VerticalAlignment="Center">
                         <Border Height="1" Background="#FF41454A" Margin="0,0,0,12" />
