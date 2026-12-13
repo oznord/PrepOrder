@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using PrepOrder.BDD;
+using PrepOrder.DTO;
 using PrepOrder.Models;
 
 namespace PrepOrder.BDD.Data
@@ -47,5 +48,32 @@ namespace PrepOrder.BDD.Data
 
             return elements;
         }
-    }
+
+
+        public async Task<List<AlleeParZone>> GetAlleesByZoneAsync(
+            Zone uneZone, CancellationToken cancellationToken = default)
+        {
+            List<AlleeParZone> elements = new List<AlleeParZone>();
+
+            await using SqlConnection connection = await Connexion.OpenConnectionAsync(cancellationToken);
+            await using SqlCommand command = new SqlCommand("PRC_GET_ALLEEBYZONE", connection);
+            command.CommandType = CommandType.StoredProcedure;
+			//On ajoute les paramètres pour les envoyer dans la procédure
+			command.Parameters.Add("@idZone", SqlDbType.Int).Value = uneZone.getIdZone();
+
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                AlleeParZone element = new AlleeParZone(
+                    Convert.ToInt32(reader["numeroAllee"])
+                );
+
+                elements.Add(element);
+            }
+
+            return elements;
+        }
+
+	}
 }

@@ -10,6 +10,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Microsoft.Data.SqlClient;
+using PrepOrder.BDD.Data;
+using PrepOrder.DTO;
+using PrepOrder.Models;
 
 namespace PrepOrder.Views
 {
@@ -26,28 +30,104 @@ namespace PrepOrder.Views
         }
 
 		// Au chargement de la page : remplir les ComboBox et charger les emplacements
-		private void RacksStockageView_Loaded(object sender, RoutedEventArgs e)
+		private async void RacksStockageView_Loaded(object sender, RoutedEventArgs e) 
 		{
+			await chargerZone();
 		}
 
-		// Bouton « Filtrer » : relire les emplacements selon zone / allée / étage / statut
-		private void btnFiltrer_Click(object sender, RoutedEventArgs e)
+		private void cboZone_SelectionChanged(object sender, SelectionChangedEventArgs e) 
 		{
+			//Si l'élément choisi est bien de type Zone, on le met dans zoneChoisie
+			if (cboZone.SelectedItem is Zone zoneChoisie)
+			{
+				chargerAllee(zoneChoisie);
+				cboAllee.IsEnabled = true;
+			}
+			else
+				cboAllee.IsEnabled = false;
+
+		}
+		private void cboAllee_SelectionChanged(object sender, SelectionChangedEventArgs e) 
+		{ 
+		
+		}
+		private void cboEtage_SelectionChanged(object sender, SelectionChangedEventArgs e) 
+		{ 
+		
+		}
+		private void btnReinitialiser_Click(object sender, RoutedEventArgs e) 
+		{ 
+		
+		}
+		private void caseEmplacement_Click(object sender, RoutedEventArgs e) 
+		{ 
+		
 		}
 
-		// Bouton « Réinitialiser » : remettre les filtres sur « Toutes/Tous » puis recharger
-		private void btnReinitialiser_Click(object sender, RoutedEventArgs e)
+		public async Task chargerZone()
 		{
+			try
+			{
+				ZoneData zoneData = new ZoneData();
+				List<Zone> lesZones = await zoneData.GetAllZonesAsync();
+				cboZone.Items.Clear();
+
+				foreach (Zone uneZone in lesZones)
+				{
+					//On ne veut pas sélectionner la zone "Toutes les zones" d'id 4
+					if (uneZone.getIdZone() < 4)
+						cboZone.Items.Add(uneZone);
+				}
+
+				// Sélectionne la première zone par défaut
+				if (cboZone.Items.Count > 0)
+				{
+					cboZone.SelectedIndex = 0;
+				}
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer les zones depuis la base de données.\n\n{exception.Message}",
+					"Erreur de chargement des zones",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
 		}
 
-		// Ligne sélectionnée dans la liste : remplir le panneau de détail à droite
-		private void grilleEmplacements_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		private async Task chargerAllee(Zone uneZone) 
 		{
+			try
+			{
+				EmplacementData emplacementData = new EmplacementData();
+				List<AlleeParZone> lesAllees = await emplacementData.GetAlleesByZoneAsync(uneZone);
+				cboAllee.Items.Clear();
+				cboEtage.Items.Clear();		//Les étages dépendent des allées disponibles donc on reset aussi les étages
+
+				foreach (AlleeParZone uneAllee in lesAllees)
+				{
+					cboAllee.Items.Add(uneAllee);
+				}
+
+				// Sélectionne la première zone par défaut
+				if (cboAllee.Items.Count > 0)
+				{
+					cboAllee.SelectedIndex = 0;
+				}
+
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer les allées depuis la base de données.\n\n{exception.Message}",
+					"Erreur de chargement des zones",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
 		}
 
-		// Clic sur une case de la vue allée : même panneau de détail
-		private void caseEmplacement_Click(object sender, MouseButtonEventArgs e)
-		{
-		}
+
+
+
 	}
 }

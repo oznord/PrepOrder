@@ -4,39 +4,46 @@
              Loaded="RacksStockageView_Loaded">
 
 	<UserControl.Resources>
-		<SolidColorBrush x:Key="StripBrush" Color="#FFF1F2F4" />
 
-		<!-- Pastille de statut (réutilisée dans la liste et dans le détail) -->
-		<Style x:Key="PastilleStatut" TargetType="Border">
-			<Setter Property="Background" Value="#FFF1F2F4" />
-			<Setter Property="Padding" Value="8,2" />
-			<Setter Property="HorizontalAlignment" Value="Left" />
-			<Setter Property="VerticalAlignment" Value="Center" />
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
-					<Setter Property="Background" Value="#FFE3F1E9" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="En picking">
-					<Setter Property="Background" Value="#FFE1ECF8" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="En transit">
-					<Setter Property="Background" Value="#FFFFF1D6" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
-					<Setter Property="Background" Value="#FFFCECEF" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
-
-		<!-- Case d'un emplacement dans la vue allée -->
-		<Style x:Key="CaseRack" TargetType="Border">
-			<Setter Property="Width" Value="70" />
-			<Setter Property="Height" Value="54" />
-			<Setter Property="Margin" Value="2" />
+		<!-- Bulle d'un emplacement : un RadioButton en forme de pilule.
+		     Un seul peut être coché à la fois (GroupName), sans code à écrire. -->
+		<Style x:Key="BulleRack" TargetType="RadioButton">
+			<Setter Property="GroupName" Value="racks" />
+			<Setter Property="Width" Value="92" />
+			<Setter Property="Height" Value="40" />
+			<Setter Property="Margin" Value="4" />
+			<Setter Property="FontSize" Value="10" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="#FF202327" />
 			<Setter Property="Background" Value="#FFF1F2F4" />
 			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="Cursor" Value="Hand" />
+			<Setter Property="ToolTip" Value="{Binding NomProduit}" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="RadioButton">
+						<Border x:Name="fond" CornerRadius="20"
+						        Background="{TemplateBinding Background}"
+						        BorderBrush="{TemplateBinding BorderBrush}"
+						        BorderThickness="{TemplateBinding BorderThickness}">
+							<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+						</Border>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsMouseOver" Value="True">
+								<Setter TargetName="fond" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+							</Trigger>
+							<Trigger Property="IsChecked" Value="True">
+								<Setter TargetName="fond" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+								<Setter TargetName="fond" Property="BorderThickness" Value="2" />
+							</Trigger>
+							<Trigger Property="IsEnabled" Value="False">
+								<Setter Property="Opacity" Value="0.4" />
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
 					<Setter Property="Background" Value="#FFE3F1E9" />
@@ -50,11 +57,16 @@
 				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
 					<Setter Property="Background" Value="#FFFCECEF" />
 				</DataTrigger>
-				<Trigger Property="IsMouseOver" Value="True">
-					<Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-				</Trigger>
 			</Style.Triggers>
 		</Style>
+
+		<!-- Gabarit commun aux deux côtés de l'allée -->
+		<DataTemplate x:Key="TemplateBulle">
+			<RadioButton Style="{StaticResource BulleRack}"
+			             Content="{Binding CodeEmplacement}"
+			             IsEnabled="{Binding Existe}"
+			             Click="caseEmplacement_Click" />
+		</DataTemplate>
 
 		<!-- Carré de légende -->
 		<Style x:Key="CarreLegende" TargetType="Border">
@@ -90,7 +102,7 @@
 		<!-- ===== TITRE ===== -->
 		<StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
 			<TextBlock Text="Racks de stockage" FontSize="20" FontWeight="SemiBold" Foreground="#FF202327" />
-			<TextBlock Text="Allées 1 à 64 · impaires à gauche, paires à droite · code : allée _ étage _ emplacement"
+			<TextBlock Text="Emplacements 1 à 64 de l'allée · impairs à gauche, pairs à droite · code : allée _ étage _ emplacement"
 			           FontSize="10" Margin="0,4,0,0" Foreground="{StaticResource MutedBrush}" />
 		</StackPanel>
 
@@ -137,9 +149,9 @@
 			</Grid>
 		</Border>
 
-		<!-- ===== FILTRES ===== -->
+		<!-- ===== FILTRES (en cascade : zone → allée → étage) ===== -->
 		<Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Background="{StaticResource StripBrush}"
-		        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
+        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
 			<Grid>
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />
@@ -148,160 +160,58 @@
 					<ColumnDefinition Width="8" />
 					<ColumnDefinition Width="*" />
 					<ColumnDefinition Width="8" />
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="8" />
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="6" />
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
 
 				<StackPanel Grid.Column="0">
-					<TextBlock Text="ZONE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
-					<ComboBox x:Name="cboZone" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+					<TextBlock Text="1 · ZONE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboZone" Height="28" FontSize="10" VerticalContentAlignment="Center"
+			          SelectionChanged="cboZone_SelectionChanged" />
 				</StackPanel>
 				<StackPanel Grid.Column="2">
-					<TextBlock Text="ALLÉE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
-					<ComboBox x:Name="cboAllee" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+					<TextBlock Text="2 · ALLÉE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboAllee" Height="28" FontSize="10" VerticalContentAlignment="Center"
+			          IsEnabled="False" SelectionChanged="cboAllee_SelectionChanged" />
 				</StackPanel>
 				<StackPanel Grid.Column="4">
-					<TextBlock Text="ÉTAGE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
-					<ComboBox x:Name="cboEtage" Height="28" FontSize="10" VerticalContentAlignment="Center" />
-				</StackPanel>
-				<StackPanel Grid.Column="6">
-					<TextBlock Text="STATUT" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
-					<ComboBox x:Name="cboStatut" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+					<TextBlock Text="3 · ÉTAGE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboEtage" Height="28" FontSize="10" VerticalContentAlignment="Center"
+			          IsEnabled="False" SelectionChanged="cboEtage_SelectionChanged" />
 				</StackPanel>
 
-				<Button Grid.Column="8" Content="Filtrer" Width="80" Height="28" VerticalAlignment="Bottom"
-				        Style="{StaticResource SmallButton}" FontWeight="SemiBold" Click="btnFiltrer_Click" />
-				<Button Grid.Column="10" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
-				        Style="{StaticResource SmallButton}" Click="btnReinitialiser_Click" />
+				<Button Grid.Column="6" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
+		        Style="{StaticResource SmallButton}" Click="btnReinitialiser_Click" />
 			</Grid>
 		</Border>
 
-		<!-- ===== CONTENU GAUCHE : onglets Liste / Vue allée ===== -->
+		<!-- ===== CONTENU GAUCHE : les 64 bulles ===== -->
 		<Border Grid.Row="5" Grid.Column="0" Style="{StaticResource Panel}">
 			<Grid>
 				<Grid.RowDefinitions>
+					<RowDefinition Height="42" />
 					<RowDefinition Height="*" />
 					<RowDefinition Height="32" />
 				</Grid.RowDefinitions>
 
-				<TabControl Grid.Row="0" BorderThickness="0" Background="White" FontSize="11">
+				<!-- En-tête : allée / étage affichés -->
+				<Border Grid.Row="0" Background="{StaticResource StripBrush}"
+				        BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+					<TextBlock x:Name="txtTitreAllee" Text="Choisis une allée et un étage"
+					           FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,0" />
+				</Border>
 
-					<!-- =========== Onglet 1 : liste de tous les emplacements =========== -->
-					<TabItem Header="Liste des emplacements">
-						<DataGrid x:Name="grilleEmplacements"
-						          SelectionChanged="grilleEmplacements_SelectionChanged"
-						          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
-						          HeadersVisibility="Column" GridLinesVisibility="None"
-						          BorderThickness="0,1,0,0" BorderBrush="{StaticResource LineBrush}"
-						          Background="White" RowHeight="38" FontSize="10"
-						          CanUserAddRows="False" CanUserDeleteRows="False"
-						          CanUserResizeRows="False" CanUserReorderColumns="False"
-						          ColumnHeaderStyle="{StaticResource EnteteColonne}"
-						          CellStyle="{StaticResource Cellule}"
-						          RowStyle="{StaticResource Ligne}">
-							<DataGrid.Columns>
-								<DataGridTextColumn Header="Emplacement" Binding="{Binding CodeEmplacement}" Width="1.1*" />
-								<DataGridTextColumn Header="Côté" Binding="{Binding Cote}" Width="0.6*" />
-								<DataGridTextColumn Header="Zone" Binding="{Binding LibelleZone}" Width="0.7*" />
-								<DataGridTextColumn Header="Produit"
-								                    Binding="{Binding NomProduit, TargetNullValue='—'}" Width="1.3*" />
-
-								<!-- Quantité restante / initiale avec barre de remplissage -->
-								<DataGridTemplateColumn Header="Quantité" Width="1.3*">
-									<DataGridTemplateColumn.CellTemplate>
-										<DataTemplate>
-											<StackPanel VerticalAlignment="Center">
-												<TextBlock FontSize="10">
-													<Run Text="{Binding QuantiteRestante, Mode=OneWay}" />
-													<Run Text=" / " />
-													<Run Text="{Binding QuantiteInitiale, Mode=OneWay}" />
-												</TextBlock>
-												<ProgressBar Height="4" Margin="0,3,0,0" BorderThickness="0"
-												             Background="#FFE6E8EB" Foreground="{StaticResource AccentBrush}"
-												             Maximum="{Binding QuantiteInitiale}"
-												             Value="{Binding QuantiteRestante, Mode=OneWay}" />
-											</StackPanel>
-										</DataTemplate>
-									</DataGridTemplateColumn.CellTemplate>
-								</DataGridTemplateColumn>
-
-								<DataGridTemplateColumn Header="Statut" Width="1*">
-									<DataGridTemplateColumn.CellTemplate>
-										<DataTemplate>
-											<Border Style="{StaticResource PastilleStatut}">
-												<TextBlock Text="{Binding LibelleStatut}" FontSize="10" />
-											</Border>
-										</DataTemplate>
-									</DataGridTemplateColumn.CellTemplate>
-								</DataGridTemplateColumn>
-							</DataGrid.Columns>
-						</DataGrid>
-					</TabItem>
-
-					<!-- =========== Onglet 2 : schéma d'une allée =========== -->
-					<TabItem Header="Vue allée">
-						<Grid Margin="14">
-							<Grid.RowDefinitions>
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="*" />
-							</Grid.RowDefinitions>
-
-							<TextBlock x:Name="txtTitreAllee" Grid.Row="0" Text="Choisis une allée dans les filtres"
-							           FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
-
-							<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-								<!-- ItemsSource = liste d'EtageRack triée du plus haut au plus bas -->
-								<ItemsControl x:Name="listeEtages">
-									<ItemsControl.ItemTemplate>
-										<DataTemplate>
-											<Grid Margin="0,0,0,4">
-												<Grid.ColumnDefinitions>
-													<ColumnDefinition Width="62" />
-													<ColumnDefinition Width="*" />
-												</Grid.ColumnDefinitions>
-
-												<TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="10"
-												           FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}">
-													<Run Text="ÉTAGE " /><Run Text="{Binding Numero, Mode=OneWay}" />
-												</TextBlock>
-
-												<!-- Les cases de l'étage, côte à côte -->
-												<ItemsControl Grid.Column="1" ItemsSource="{Binding Cases}">
-													<ItemsControl.ItemsPanel>
-														<ItemsPanelTemplate>
-															<StackPanel Orientation="Horizontal" />
-														</ItemsPanelTemplate>
-													</ItemsControl.ItemsPanel>
-													<ItemsControl.ItemTemplate>
-														<DataTemplate>
-															<Border Style="{StaticResource CaseRack}"
-															        MouseLeftButtonUp="caseEmplacement_Click">
-																<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-																	<TextBlock Text="{Binding NumeroEmplacement}" FontSize="12"
-																	           FontWeight="Bold" HorizontalAlignment="Center" />
-																	<TextBlock Text="{Binding NomProduit, TargetNullValue='libre'}"
-																	           FontSize="9" Foreground="{StaticResource MutedBrush}"
-																	           TextTrimming="CharacterEllipsis" MaxWidth="62"
-																	           HorizontalAlignment="Center" />
-																</StackPanel>
-															</Border>
-														</DataTemplate>
-													</ItemsControl.ItemTemplate>
-												</ItemsControl>
-											</Grid>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-							</ScrollViewer>
-						</Grid>
-					</TabItem>
-				</TabControl>
+				<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14">
+					<ItemsControl x:Name="listeBulles" ItemTemplate="{StaticResource TemplateBulle}">
+						<ItemsControl.ItemsPanel>
+							<ItemsPanelTemplate>
+								<WrapPanel />
+							</ItemsPanelTemplate>
+						</ItemsControl.ItemsPanel>
+					</ItemsControl>
+				</ScrollViewer>
 
 				<!-- Légende -->
-				<Border Grid.Row="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+				<Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
 					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
 						<Border Style="{StaticResource CarreLegende}" Background="#FFE3F1E9" />
 						<TextBlock Text="Stockée" FontSize="10" VerticalAlignment="Center" />
