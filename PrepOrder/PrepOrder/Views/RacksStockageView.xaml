@@ -173,11 +173,7 @@
 					<ComboBox x:Name="cboAllee" Height="28" FontSize="10" VerticalContentAlignment="Center"
 			          IsEnabled="False" SelectionChanged="cboAllee_SelectionChanged" />
 				</StackPanel>
-				<StackPanel Grid.Column="4">
-					<TextBlock Text="3 · ÉTAGE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
-					<ComboBox x:Name="cboEtage" Height="28" FontSize="10" VerticalContentAlignment="Center"
-			          IsEnabled="False" SelectionChanged="cboEtage_SelectionChanged" />
-				</StackPanel>
+				<StackPanel Grid.Column="4"/>
 
 				<Button Grid.Column="6" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
 		        Style="{StaticResource SmallButton}" Click="btnReinitialiser_Click" />

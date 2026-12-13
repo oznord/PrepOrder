@@ -6,7 +6,7 @@ namespace PrepOrder.DTO
 {
 	internal class AlleeParZone
 	{
-		public int Allee;
+		public int Allee { get; }
 
 		public AlleeParZone(int uneAllee)
 		{

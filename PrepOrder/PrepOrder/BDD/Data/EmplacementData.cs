@@ -48,8 +48,8 @@ namespace PrepOrder.BDD.Data
 
             return elements;
         }
-
-
+        
+        //On récupère la liste des allées par zone
         public async Task<List<AlleeParZone>> GetAlleesByZoneAsync(
             Zone uneZone, CancellationToken cancellationToken = default)
         {
@@ -74,6 +74,67 @@ namespace PrepOrder.BDD.Data
 
             return elements;
         }
+
+        //On récupère la liste des emplacements correspondant à une allée sélectionnée (correspond elle-même à une zone)
+        public async Task<List<EmplacementParAllee>> GetEmplacementsByAlleeAsync(
+            Zone uneZone, int numAllee, CancellationToken cancellationToken)
+        {
+			List<EmplacementParAllee> elements = new List<EmplacementParAllee>();
+
+			await using SqlConnection connection = await Connexion.OpenConnectionAsync(cancellationToken);
+			await using SqlCommand command = new SqlCommand("PRC_GET_EMPLACEMENTBYALLEE", connection);
+			command.CommandType = CommandType.StoredProcedure;
+
+			//On ajoute les paramètres pour les envoyer dans la procédure
+			command.Parameters.Add("@idZone", SqlDbType.Int).Value = uneZone.getIdZone();
+			command.Parameters.Add("@numAllee", SqlDbType.Int).Value = numAllee;
+
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+			while (await reader.ReadAsync(cancellationToken))
+			{
+				EmplacementParAllee element = new EmplacementParAllee(
+					Convert.ToInt32(reader["idEmplacement"]),
+					Convert.ToString(reader["codeEmplacement"]),
+					Convert.ToInt32(reader["numeroAllee"]),
+					Convert.ToInt32(reader["etage"]),
+					Convert.ToInt32(reader["numeroEmplacement"])
+				);
+
+				elements.Add(element);
+			}
+
+			return elements;
+		}
+
+		public async Task<List<DetailEmplacement>> GetDetailEmplacementAsync(
+			Emplacement unEmplacement, CancellationToken cancellationToken)
+		{
+			List<DetailEmplacement> elements = new List<DetailEmplacement>();
+
+			await using SqlConnection connection = await Connexion.OpenConnectionAsync(cancellationToken);
+			await using SqlCommand command = new SqlCommand("PRC_GET_DETAIL_EMPLACEMENT", connection);
+			command.CommandType = CommandType.StoredProcedure;
+
+			//On ajoute les paramètres pour les envoyer dans la procédure
+			command.Parameters.Add("@idEmplacement", SqlDbType.Int).Value = unEmplacement.getIdEmplacement();
+
+			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+			while (await reader.ReadAsync(cancellationToken))
+			{
+				DetailEmplacement element = new DetailEmplacement(
+					Convert.ToInt32(reader["idPalette"]),
+					Convert.ToInt32(reader["quantiteRestante"]),
+					Convert.ToString(reader["nomProduit"]),
+					Convert.ToString(reader["libelleStatut"])
+				);
+
+				elements.Add(element);
+			}
+
+			return elements;
+		}
 
 	}
 }

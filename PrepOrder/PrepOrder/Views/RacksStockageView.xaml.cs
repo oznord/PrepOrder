@@ -102,7 +102,6 @@ namespace PrepOrder.Views
 				EmplacementData emplacementData = new EmplacementData();
 				List<AlleeParZone> lesAllees = await emplacementData.GetAlleesByZoneAsync(uneZone);
 				cboAllee.Items.Clear();
-				cboEtage.Items.Clear();		//Les étages dépendent des allées disponibles donc on reset aussi les étages
 
 				foreach (AlleeParZone uneAllee in lesAllees)
 				{
