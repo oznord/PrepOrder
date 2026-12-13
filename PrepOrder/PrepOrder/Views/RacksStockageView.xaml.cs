@@ -76,11 +76,16 @@ namespace PrepOrder.Views
 					List<EmplacementParAllee> lesEmplacements =
 						await _emplacementData.GetEmplacementsByAlleeAsync(zoneChoisie, alleeChoisie);
 
-					//On remplit les bulles affichant les emplacements
 					listeBulles.ItemsSource = lesEmplacements;
 
 					txtTitreAllee.Text = $"{zoneChoisie} · Allée {alleeChoisie.Allee:D2}";
 					txtNbEmplacements.Text = lesEmplacements.Count.ToString();
+
+					//On affiche le nombre d'emplacements qui sont occupés ou libres ainsi que les palettes épuisées
+					txtNbOccupes.Text = lesEmplacements.Count(unEmplacement => unEmplacement.LibelleStatut != "Libre").ToString();
+					txtNbLibres.Text = lesEmplacements.Count(unEmplacement => unEmplacement.LibelleStatut == "Libre").ToString();
+					txtNbEpuisees.Text = lesEmplacements.Count(unEmplacement => unEmplacement.LibelleStatut == "Épuisée").ToString();
+
 					txtResume.Text = lesEmplacements.Count == 0
 						? "Aucun emplacement en hauteur dans cette allée."
 						: $"{lesEmplacements.Count} emplacement(s) en hauteur affiché(s).";

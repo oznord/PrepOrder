@@ -21,7 +21,7 @@ namespace PrepOrder.DTO
 			NumeroAllee = unNumeroAllee;
 			Etage = unEtage;
 			NumeroEmplacement = unNumeroEmplacement;
-			LibelleStatut = unLibelleStatut;
+			LibelleStatut = string.IsNullOrEmpty(unLibelleStatut) ? "Libre" : unLibelleStatut;
 		}
 	}
 }
