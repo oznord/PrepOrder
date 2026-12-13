@@ -7,8 +7,6 @@ using PrepOrder.BDD;
 using PrepOrder.BDD.Data;
 using PrepOrder.Models;
 
-using BCrypt.Net;
-
 namespace PrepOrder.Views
 {
     public partial class Accueil : Window
@@ -185,6 +183,18 @@ namespace PrepOrder.Views
 				PageContent.Content = new CaristeView(_utilisateurConnecte.IdUtilisateur);
 				PageContent.Visibility = Visibility.Visible;
 				ActiverMenu(btnCariste);
+			}
+		}
+
+		// Bouton « Cariste »
+		private void RacksButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (_utilisateurConnecte is not null)
+			{
+				DashboardContent.Visibility = Visibility.Collapsed;
+				PageContent.Content = new RacksStockageView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Visibility = Visibility.Visible;
+				ActiverMenu(btnRacks);
 			}
 		}
 

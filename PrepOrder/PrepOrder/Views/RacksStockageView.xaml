@@ -1,0 +1,360 @@
+﻿<UserControl x:Class="PrepOrder.Views.RacksStockageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="RacksStockageView_Loaded">
+
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="StripBrush" Color="#FFF1F2F4" />
+
+		<!-- Pastille de statut (réutilisée dans la liste et dans le détail) -->
+		<Style x:Key="PastilleStatut" TargetType="Border">
+			<Setter Property="Background" Value="#FFF1F2F4" />
+			<Setter Property="Padding" Value="8,2" />
+			<Setter Property="HorizontalAlignment" Value="Left" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
+					<Setter Property="Background" Value="#FFE3F1E9" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En picking">
+					<Setter Property="Background" Value="#FFE1ECF8" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En transit">
+					<Setter Property="Background" Value="#FFFFF1D6" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
+					<Setter Property="Background" Value="#FFFCECEF" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- Case d'un emplacement dans la vue allée -->
+		<Style x:Key="CaseRack" TargetType="Border">
+			<Setter Property="Width" Value="70" />
+			<Setter Property="Height" Value="54" />
+			<Setter Property="Margin" Value="2" />
+			<Setter Property="Background" Value="#FFF1F2F4" />
+			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Cursor" Value="Hand" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
+					<Setter Property="Background" Value="#FFE3F1E9" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En picking">
+					<Setter Property="Background" Value="#FFE1ECF8" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En transit">
+					<Setter Property="Background" Value="#FFFFF1D6" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
+					<Setter Property="Background" Value="#FFFCECEF" />
+				</DataTrigger>
+				<Trigger Property="IsMouseOver" Value="True">
+					<Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- Carré de légende -->
+		<Style x:Key="CarreLegende" TargetType="Border">
+			<Setter Property="Width" Value="12" />
+			<Setter Property="Height" Value="12" />
+			<Setter Property="Margin" Value="14,0,5,0" />
+			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+	</UserControl.Resources>
+
+	<Grid Margin="19,0,19,0">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="76" />
+			<!-- titre -->
+			<RowDefinition Height="56" />
+			<!-- indicateurs -->
+			<RowDefinition Height="12" />
+			<RowDefinition Height="Auto" />
+			<!-- filtres -->
+			<RowDefinition Height="10" />
+			<RowDefinition Height="*" />
+			<!-- contenu -->
+			<RowDefinition Height="32" />
+			<!-- pied de page -->
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="12" />
+			<ColumnDefinition Width="290" />
+		</Grid.ColumnDefinitions>
+
+		<!-- ===== TITRE ===== -->
+		<StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+			<TextBlock Text="Racks de stockage" FontSize="20" FontWeight="SemiBold" Foreground="#FF202327" />
+			<TextBlock Text="Allées 1 à 64 · impaires à gauche, paires à droite · code : allée _ étage _ emplacement"
+			           FontSize="10" Margin="0,4,0,0" Foreground="{StaticResource MutedBrush}" />
+		</StackPanel>
+
+		<!-- ===== INDICATEURS ===== -->
+		<Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource Panel}">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+					<TextBlock x:Name="txtNbEmplacements" Text="0" FontSize="22" FontWeight="SemiBold" />
+					<TextBlock Text="Emplacements" FontSize="10" Margin="12,0,0,0" VerticalAlignment="Center"
+					           Foreground="{StaticResource MutedBrush}" />
+				</StackPanel>
+
+				<Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock x:Name="txtNbOccupes" Text="0" FontSize="22" FontWeight="SemiBold" />
+						<TextBlock Text="Occupés" FontSize="10" Margin="12,0,0,0" VerticalAlignment="Center"
+						           Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+
+				<Border Grid.Column="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock x:Name="txtNbLibres" Text="0" FontSize="22" FontWeight="SemiBold" />
+						<TextBlock Text="Libres" FontSize="10" Margin="12,0,0,0" VerticalAlignment="Center"
+						           Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+
+				<Border Grid.Column="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,10">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+						<TextBlock x:Name="txtNbEpuisees" Text="0" FontSize="22" FontWeight="SemiBold"
+						           Foreground="{StaticResource AccentBrush}" />
+						<TextBlock Text="Palettes épuisées" FontSize="10" Margin="12,0,0,0" VerticalAlignment="Center"
+						           Foreground="{StaticResource MutedBrush}" />
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Border>
+
+		<!-- ===== FILTRES ===== -->
+		<Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Background="{StaticResource StripBrush}"
+		        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="8" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="8" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="8" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="8" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="6" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0">
+					<TextBlock Text="ZONE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboZone" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+				</StackPanel>
+				<StackPanel Grid.Column="2">
+					<TextBlock Text="ALLÉE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboAllee" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+				</StackPanel>
+				<StackPanel Grid.Column="4">
+					<TextBlock Text="ÉTAGE" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboEtage" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+				</StackPanel>
+				<StackPanel Grid.Column="6">
+					<TextBlock Text="STATUT" Style="{StaticResource Etiquette}" Margin="0,0,0,3" />
+					<ComboBox x:Name="cboStatut" Height="28" FontSize="10" VerticalContentAlignment="Center" />
+				</StackPanel>
+
+				<Button Grid.Column="8" Content="Filtrer" Width="80" Height="28" VerticalAlignment="Bottom"
+				        Style="{StaticResource SmallButton}" FontWeight="SemiBold" Click="btnFiltrer_Click" />
+				<Button Grid.Column="10" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
+				        Style="{StaticResource SmallButton}" Click="btnReinitialiser_Click" />
+			</Grid>
+		</Border>
+
+		<!-- ===== CONTENU GAUCHE : onglets Liste / Vue allée ===== -->
+		<Border Grid.Row="5" Grid.Column="0" Style="{StaticResource Panel}">
+			<Grid>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="*" />
+					<RowDefinition Height="32" />
+				</Grid.RowDefinitions>
+
+				<TabControl Grid.Row="0" BorderThickness="0" Background="White" FontSize="11">
+
+					<!-- =========== Onglet 1 : liste de tous les emplacements =========== -->
+					<TabItem Header="Liste des emplacements">
+						<DataGrid x:Name="grilleEmplacements"
+						          SelectionChanged="grilleEmplacements_SelectionChanged"
+						          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+						          HeadersVisibility="Column" GridLinesVisibility="None"
+						          BorderThickness="0,1,0,0" BorderBrush="{StaticResource LineBrush}"
+						          Background="White" RowHeight="38" FontSize="10"
+						          CanUserAddRows="False" CanUserDeleteRows="False"
+						          CanUserResizeRows="False" CanUserReorderColumns="False"
+						          ColumnHeaderStyle="{StaticResource EnteteColonne}"
+						          CellStyle="{StaticResource Cellule}"
+						          RowStyle="{StaticResource Ligne}">
+							<DataGrid.Columns>
+								<DataGridTextColumn Header="Emplacement" Binding="{Binding CodeEmplacement}" Width="1.1*" />
+								<DataGridTextColumn Header="Côté" Binding="{Binding Cote}" Width="0.6*" />
+								<DataGridTextColumn Header="Zone" Binding="{Binding LibelleZone}" Width="0.7*" />
+								<DataGridTextColumn Header="Produit"
+								                    Binding="{Binding NomProduit, TargetNullValue='—'}" Width="1.3*" />
+
+								<!-- Quantité restante / initiale avec barre de remplissage -->
+								<DataGridTemplateColumn Header="Quantité" Width="1.3*">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<StackPanel VerticalAlignment="Center">
+												<TextBlock FontSize="10">
+													<Run Text="{Binding QuantiteRestante, Mode=OneWay}" />
+													<Run Text=" / " />
+													<Run Text="{Binding QuantiteInitiale, Mode=OneWay}" />
+												</TextBlock>
+												<ProgressBar Height="4" Margin="0,3,0,0" BorderThickness="0"
+												             Background="#FFE6E8EB" Foreground="{StaticResource AccentBrush}"
+												             Maximum="{Binding QuantiteInitiale}"
+												             Value="{Binding QuantiteRestante, Mode=OneWay}" />
+											</StackPanel>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+
+								<DataGridTemplateColumn Header="Statut" Width="1*">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<Border Style="{StaticResource PastilleStatut}">
+												<TextBlock Text="{Binding LibelleStatut}" FontSize="10" />
+											</Border>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+							</DataGrid.Columns>
+						</DataGrid>
+					</TabItem>
+
+					<!-- =========== Onglet 2 : schéma d'une allée =========== -->
+					<TabItem Header="Vue allée">
+						<Grid Margin="14">
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="*" />
+							</Grid.RowDefinitions>
+
+							<TextBlock x:Name="txtTitreAllee" Grid.Row="0" Text="Choisis une allée dans les filtres"
+							           FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+							<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+								<!-- ItemsSource = liste d'EtageRack triée du plus haut au plus bas -->
+								<ItemsControl x:Name="listeEtages">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate>
+											<Grid Margin="0,0,0,4">
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="62" />
+													<ColumnDefinition Width="*" />
+												</Grid.ColumnDefinitions>
+
+												<TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="10"
+												           FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}">
+													<Run Text="ÉTAGE " /><Run Text="{Binding Numero, Mode=OneWay}" />
+												</TextBlock>
+
+												<!-- Les cases de l'étage, côte à côte -->
+												<ItemsControl Grid.Column="1" ItemsSource="{Binding Cases}">
+													<ItemsControl.ItemsPanel>
+														<ItemsPanelTemplate>
+															<StackPanel Orientation="Horizontal" />
+														</ItemsPanelTemplate>
+													</ItemsControl.ItemsPanel>
+													<ItemsControl.ItemTemplate>
+														<DataTemplate>
+															<Border Style="{StaticResource CaseRack}"
+															        MouseLeftButtonUp="caseEmplacement_Click">
+																<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+																	<TextBlock Text="{Binding NumeroEmplacement}" FontSize="12"
+																	           FontWeight="Bold" HorizontalAlignment="Center" />
+																	<TextBlock Text="{Binding NomProduit, TargetNullValue='libre'}"
+																	           FontSize="9" Foreground="{StaticResource MutedBrush}"
+																	           TextTrimming="CharacterEllipsis" MaxWidth="62"
+																	           HorizontalAlignment="Center" />
+																</StackPanel>
+															</Border>
+														</DataTemplate>
+													</ItemsControl.ItemTemplate>
+												</ItemsControl>
+											</Grid>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</ScrollViewer>
+						</Grid>
+					</TabItem>
+				</TabControl>
+
+				<!-- Légende -->
+				<Border Grid.Row="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+						<Border Style="{StaticResource CarreLegende}" Background="#FFE3F1E9" />
+						<TextBlock Text="Stockée" FontSize="10" VerticalAlignment="Center" />
+						<Border Style="{StaticResource CarreLegende}" Background="#FFE1ECF8" />
+						<TextBlock Text="En picking" FontSize="10" VerticalAlignment="Center" />
+						<Border Style="{StaticResource CarreLegende}" Background="#FFFFF1D6" />
+						<TextBlock Text="En transit" FontSize="10" VerticalAlignment="Center" />
+						<Border Style="{StaticResource CarreLegende}" Background="#FFFCECEF" />
+						<TextBlock Text="Épuisée" FontSize="10" VerticalAlignment="Center" />
+						<Border Style="{StaticResource CarreLegende}" Background="#FFF1F2F4" />
+						<TextBlock Text="Libre" FontSize="10" VerticalAlignment="Center" />
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Border>
+
+		<!-- ===== COLONNE DROITE : détail de l'emplacement ===== -->
+		<Border Grid.Row="5" Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top">
+			<StackPanel>
+				<Border Background="{StaticResource StripBrush}" Padding="14,10"
+				        BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+					<TextBlock Text="Détail de l'emplacement" FontSize="10" FontWeight="SemiBold" />
+				</Border>
+
+				<StackPanel Margin="16,14,16,16">
+					<TextBlock Text="EMPLACEMENT" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailCode" Text="-" FontSize="22" FontWeight="Bold"
+					           Margin="0,3,0,0" Foreground="{StaticResource AccentBrush}" />
+					<TextBlock x:Name="txtDetailCote" Text="-" FontSize="10" Margin="0,2,0,0"
+					           Foreground="{StaticResource MutedBrush}" />
+
+					<Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,14" />
+
+					<TextBlock Text="PRODUIT" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailProduit" Text="-" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,12" />
+
+					<TextBlock Text="PALETTE" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailPalette" Text="-" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,12" />
+
+					<TextBlock Text="QUANTITÉ DISPONIBLE" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailQuantite" Text="-" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,12" />
+
+					<TextBlock Text="ZONE" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailZone" Text="-" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,12" />
+
+					<TextBlock Text="STATUT" Style="{StaticResource Etiquette}" />
+					<TextBlock x:Name="txtDetailStatut" Text="-" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,0" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<!-- ===== PIED DE PAGE ===== -->
+		<TextBlock x:Name="txtResume" Grid.Row="6" Grid.Column="0" Text="" FontSize="10"
+		           VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+	</Grid>
+</UserControl>

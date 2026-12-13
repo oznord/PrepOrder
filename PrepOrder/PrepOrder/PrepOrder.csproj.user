@@ -14,6 +14,9 @@
     <Compile Update="Views\PreparateurView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\RacksStockageView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\SignalementWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
