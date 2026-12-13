@@ -418,5 +418,19 @@ namespace PrepOrder.Views
 				bouton.Foreground = estActif ? texteActif : texteNormal;
 			}
 		}
-	}
+
+
+        // Bouton « Cariste »
+        private void CaristeButton_Click(object sender, RoutedEventArgs e)
+        {
+
+            if (_utilisateurConnecte != null)
+            {
+                DashboardContent.Visibility = Visibility.Collapsed;
+                //PageContent.Content = new CaristeView(_utilisateurConnecte.IdUtilisateur);
+                //PageContent.Visibility = Visibility.Visible;
+                ActiverMenu(PreparateurButton);
+            }
+        }
+    }
 }
