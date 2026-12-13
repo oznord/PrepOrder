@@ -77,7 +77,7 @@ namespace PrepOrder.BDD.Data
 
         //On récupère la liste des emplacements correspondant à une allée sélectionnée (correspond elle-même à une zone)
         public async Task<List<EmplacementParAllee>> GetEmplacementsByAlleeAsync(
-            Zone uneZone, int numAllee, CancellationToken cancellationToken)
+            Zone uneZone, AlleeParZone uneAllee, CancellationToken cancellationToken = default)
         {
 			List<EmplacementParAllee> elements = new List<EmplacementParAllee>();
 
@@ -87,7 +87,7 @@ namespace PrepOrder.BDD.Data
 
 			//On ajoute les paramètres pour les envoyer dans la procédure
 			command.Parameters.Add("@idZone", SqlDbType.Int).Value = uneZone.getIdZone();
-			command.Parameters.Add("@numAllee", SqlDbType.Int).Value = numAllee;
+			command.Parameters.Add("@numeroAllee", SqlDbType.Int).Value = uneAllee.Allee;
 
 			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
 
@@ -107,8 +107,8 @@ namespace PrepOrder.BDD.Data
 			return elements;
 		}
 
-		public async Task<List<DetailEmplacement>> GetDetailEmplacementAsync(
-			Emplacement unEmplacement, CancellationToken cancellationToken)
+		public async Task<DetailEmplacement> GetDetailEmplacementAsync(
+			int idEmplacement, CancellationToken cancellationToken = default)
 		{
 			List<DetailEmplacement> elements = new List<DetailEmplacement>();
 
@@ -117,23 +117,24 @@ namespace PrepOrder.BDD.Data
 			command.CommandType = CommandType.StoredProcedure;
 
 			//On ajoute les paramètres pour les envoyer dans la procédure
-			command.Parameters.Add("@idEmplacement", SqlDbType.Int).Value = unEmplacement.getIdEmplacement();
+			command.Parameters.Add("@idEmplacement", SqlDbType.Int).Value = idEmplacement;
 
 			await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
 
-			while (await reader.ReadAsync(cancellationToken))
+			DetailEmplacement? detail = null;
+
+			// Au plus une ligne : si aucune palette n'est sur l'emplacement, on garde null
+			if (await reader.ReadAsync(cancellationToken))
 			{
-				DetailEmplacement element = new DetailEmplacement(
+				detail = new DetailEmplacement(
 					Convert.ToInt32(reader["idPalette"]),
 					Convert.ToInt32(reader["quantiteRestante"]),
-					Convert.ToString(reader["nomProduit"]),
-					Convert.ToString(reader["libelleStatut"])
+					reader["nomProduit"].ToString(),
+					reader["libelleStatut"].ToString()
 				);
-
-				elements.Add(element);
 			}
 
-			return elements;
+			return detail;
 		}
 
 	}

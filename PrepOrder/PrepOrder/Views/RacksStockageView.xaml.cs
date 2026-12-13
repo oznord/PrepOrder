@@ -23,6 +23,8 @@ namespace PrepOrder.Views
     public partial class RacksStockageView : UserControl
     {
 		private readonly int? _idUtilisateurConnecte;
+		//Pour accéder aux données de la classe DTO associée
+		private readonly EmplacementData _emplacementData = new();
 		public RacksStockageView(int? utilisateurConnecte)
         {
             InitializeComponent();
@@ -35,33 +37,77 @@ namespace PrepOrder.Views
 			await chargerZone();
 		}
 
-		private void cboZone_SelectionChanged(object sender, SelectionChangedEventArgs e) 
+		//Actions à réaliser lorsqu'on sélectionne une zone
+		private async void cboZone_SelectionChanged(object sender, SelectionChangedEventArgs e) 
 		{
+			// Tout ce qui dépendait de l'ancienne zone disparaît
+			cboAllee.Items.Clear();
+			ReinitialiserAffichage();
 			//Si l'élément choisi est bien de type Zone, on le met dans zoneChoisie
 			if (cboZone.SelectedItem is Zone zoneChoisie)
 			{
 				chargerAllee(zoneChoisie);
-				cboAllee.IsEnabled = true;
+				cboAllee.IsEnabled = cboAllee.Items.Count > 0;
 			}
 			else
 				cboAllee.IsEnabled = false;
 
 		}
-		private void cboAllee_SelectionChanged(object sender, SelectionChangedEventArgs e) 
-		{ 
-		
-		}
-		private void cboEtage_SelectionChanged(object sender, SelectionChangedEventArgs e) 
-		{ 
-		
+
+		//Actions à réaliser lorsqu'on sélectionne une allée
+		private async void cboAllee_SelectionChanged(object sender, SelectionChangedEventArgs e) 
+		{
+			listeBulles.ItemsSource = null;
+			ViderDetail();
+
+			// Il faut une zone ET une allée choisies (l'événement se déclenche aussi
+			// avec une sélection nulle quand on vide la ComboBox)
+			if (cboZone.SelectedItem is not Zone zoneChoisie
+				|| cboAllee.SelectedItem is not AlleeParZone alleeChoisie)
+			{
+				txtTitreAllee.Text = "Choisis une zone, puis une allée";
+				txtNbEmplacements.Text = "0";
+				txtResume.Text = "";
+			}
+
+			else {
+				try
+				{
+					List<EmplacementParAllee> lesEmplacements =
+						await _emplacementData.GetEmplacementsByAlleeAsync(zoneChoisie, alleeChoisie);
+
+					//On remplit les bulles affichant les emplacements
+					listeBulles.ItemsSource = lesEmplacements;
+
+					txtTitreAllee.Text = $"Zone {zoneChoisie} · Allée {alleeChoisie.Allee:D2}";
+					txtNbEmplacements.Text = lesEmplacements.Count.ToString();
+					txtResume.Text = lesEmplacements.Count == 0
+						? "Aucun emplacement en hauteur dans cette allée."
+						: $"{lesEmplacements.Count} emplacement(s) en hauteur affiché(s).";
+				}
+				catch (SqlException exception)
+				{
+					MessageBox.Show(
+						$"Impossible de récupérer les emplacements depuis la base de données.\n\n{exception.Message}",
+						"Erreur de chargement des emplacements",
+						MessageBoxButton.OK,
+						MessageBoxImage.Error);
+				}
+			}
 		}
 		private void btnReinitialiser_Click(object sender, RoutedEventArgs e) 
-		{ 
-		
+		{
+			// Désélectionner la zone déclenche cboZone_SelectionChanged, qui remet tout à zéro
+			cboZone.SelectedIndex = -1;
 		}
-		private void caseEmplacement_Click(object sender, RoutedEventArgs e) 
-		{ 
-		
+		private async void caseEmplacement_Click(object sender, RoutedEventArgs e) 
+		{
+
+			// On retrouve l'objet derrière la bulle cliquée
+			if (sender is FrameworkElement bulle && bulle.DataContext is EmplacementParAllee emplacement)
+			{
+				await AfficherDetailAsync(emplacement);
+			}
 		}
 
 		public async Task chargerZone()
@@ -125,8 +171,65 @@ namespace PrepOrder.Views
 			}
 		}
 
+		// ====== MÉTHODES D'AFFICHAGE ======
 
+		private async Task AfficherDetailAsync(EmplacementParAllee emplacement)
+		{
+			// Ce qu'on sait déjà, sans requête
+			txtDetailCode.Text = emplacement.CodeEmplacement;
+			txtDetailCote.Text = emplacement.NumeroEmplacement % 2 == 0 ? "Côté droit" : "Côté gauche";
+			txtDetailZone.Text = cboZone.SelectedItem?.ToString() ?? "-";
 
+			try
+			{
+				DetailEmplacement? detail = await _emplacementData.GetDetailEmplacementAsync(emplacement.IdEmplacement);
+
+				//Affichage des informations lors du clic sur les emplacements
+				if (detail == null)
+				{
+					// Aucune palette sur cet emplacement : il est libre
+					txtDetailProduit.Text = "-";
+					txtDetailPalette.Text = "-";
+					txtDetailQuantite.Text = "-";
+					txtDetailStatut.Text = "Libre";
+				}
+				else
+				{
+					txtDetailProduit.Text = detail.NomProduit;
+					txtDetailPalette.Text = "N° " + detail.IdPalette;
+					txtDetailQuantite.Text = detail.QuantiteRestante.ToString();
+					txtDetailStatut.Text = detail.LibelleStatut;
+				}
+			}
+			catch (SqlException exception)
+			{
+				MessageBox.Show(
+					$"Impossible de récupérer le détail de l'emplacement.\n\n{exception.Message}",
+					"Erreur de chargement du détail",
+					MessageBoxButton.OK,
+					MessageBoxImage.Error);
+			}
+		}
+
+		// Remet la page à son état de départ (sans toucher aux ComboBox)
+		private void ReinitialiserAffichage()
+		{
+			listeBulles.ItemsSource = null;
+			txtTitreAllee.Text = "Choisis une zone, puis une allée";
+			txtNbEmplacements.Text = "0";
+			txtResume.Text = "";
+			ViderDetail();
+		}
+		private void ViderDetail()
+		{
+			txtDetailCode.Text = "-";
+			txtDetailCote.Text = "-";
+			txtDetailProduit.Text = "-";
+			txtDetailPalette.Text = "-";
+			txtDetailQuantite.Text = "-";
+			txtDetailZone.Text = "-";
+			txtDetailStatut.Text = "-";
+		}
 
 	}
 }

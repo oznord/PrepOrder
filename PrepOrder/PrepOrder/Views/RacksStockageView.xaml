@@ -19,7 +19,6 @@
 			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="Cursor" Value="Hand" />
-			<Setter Property="ToolTip" Value="{Binding NomProduit}" />
 			<Setter Property="Template">
 				<Setter.Value>
 					<ControlTemplate TargetType="RadioButton">
@@ -44,28 +43,13 @@
 					</ControlTemplate>
 				</Setter.Value>
 			</Setter>
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
-					<Setter Property="Background" Value="#FFE3F1E9" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="En picking">
-					<Setter Property="Background" Value="#FFE1ECF8" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="En transit">
-					<Setter Property="Background" Value="#FFFFF1D6" />
-				</DataTrigger>
-				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
-					<Setter Property="Background" Value="#FFFCECEF" />
-				</DataTrigger>
-			</Style.Triggers>
 		</Style>
 
 		<!-- Gabarit commun aux deux côtés de l'allée -->
 		<DataTemplate x:Key="TemplateBulle">
 			<RadioButton Style="{StaticResource BulleRack}"
-			             Content="{Binding CodeEmplacement}"
-			             IsEnabled="{Binding Existe}"
-			             Click="caseEmplacement_Click" />
+	             Content="{Binding CodeEmplacement}"
+	             Click="caseEmplacement_Click" />
 		</DataTemplate>
 
 		<!-- Carré de légende -->
@@ -154,11 +138,9 @@
         BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
 			<Grid>
 				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="220" />
 					<ColumnDefinition Width="8" />
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="8" />
-					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="220" />
 					<ColumnDefinition Width="8" />
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
@@ -173,9 +155,8 @@
 					<ComboBox x:Name="cboAllee" Height="28" FontSize="10" VerticalContentAlignment="Center"
 			          IsEnabled="False" SelectionChanged="cboAllee_SelectionChanged" />
 				</StackPanel>
-				<StackPanel Grid.Column="4"/>
 
-				<Button Grid.Column="6" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
+				<Button Grid.Column="4" Content="Réinitialiser" Width="90" Height="28" VerticalAlignment="Bottom"
 		        Style="{StaticResource SmallButton}" Click="btnReinitialiser_Click" />
 			</Grid>
 		</Border>
