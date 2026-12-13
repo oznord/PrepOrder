@@ -22,7 +22,7 @@
 			<Setter Property="Template">
 				<Setter.Value>
 					<ControlTemplate TargetType="RadioButton">
-						<Border x:Name="fond" CornerRadius="20"
+						<Border x:Name="fond" CornerRadius="6"
 						        Background="{TemplateBinding Background}"
 						        BorderBrush="{TemplateBinding BorderBrush}"
 						        BorderThickness="{TemplateBinding BorderThickness}">

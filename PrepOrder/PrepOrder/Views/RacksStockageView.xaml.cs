@@ -46,7 +46,7 @@ namespace PrepOrder.Views
 			//Si l'élément choisi est bien de type Zone, on le met dans zoneChoisie
 			if (cboZone.SelectedItem is Zone zoneChoisie)
 			{
-				chargerAllee(zoneChoisie);
+				await chargerAllee(zoneChoisie);
 				cboAllee.IsEnabled = cboAllee.Items.Count > 0;
 			}
 			else
@@ -79,7 +79,7 @@ namespace PrepOrder.Views
 					//On remplit les bulles affichant les emplacements
 					listeBulles.ItemsSource = lesEmplacements;
 
-					txtTitreAllee.Text = $"Zone {zoneChoisie} · Allée {alleeChoisie.Allee:D2}";
+					txtTitreAllee.Text = $"{zoneChoisie} · Allée {alleeChoisie.Allee:D2}";
 					txtNbEmplacements.Text = lesEmplacements.Count.ToString();
 					txtResume.Text = lesEmplacements.Count == 0
 						? "Aucun emplacement en hauteur dans cette allée."
