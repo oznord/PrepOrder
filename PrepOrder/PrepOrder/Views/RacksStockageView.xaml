@@ -17,6 +17,7 @@
 			<Setter Property="Foreground" Value="#FF202327" />
 			<Setter Property="Background" Value="#FFF1F2F4" />
 			<Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+			<Setter Property="ToolTip" Value="{Binding LibelleStatut}" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="Cursor" Value="Hand" />
 			<Setter Property="Template">
@@ -43,6 +44,20 @@
 					</ControlTemplate>
 				</Setter.Value>
 			</Setter>
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Stockée">
+					<Setter Property="Background" Value="#FFE3F1E9" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En picking">
+					<Setter Property="Background" Value="#FFE1ECF8" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="En transit">
+					<Setter Property="Background" Value="#FFFFF1D6" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding LibelleStatut}" Value="Épuisée">
+					<Setter Property="Background" Value="#FFFCECEF" />
+				</DataTrigger>
+			</Style.Triggers>
 		</Style>
 
 		<!-- Gabarit commun aux deux côtés de l'allée -->

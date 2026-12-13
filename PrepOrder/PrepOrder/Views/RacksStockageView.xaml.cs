@@ -95,7 +95,7 @@ namespace PrepOrder.Views
 				}
 			}
 		}
-		private void btnReinitialiser_Click(object sender, RoutedEventArgs e) 
+		private void btnReinitialiser_Click(object sender, RoutedEventArgs e)
 		{
 			// Désélectionner la zone déclenche cboZone_SelectionChanged, qui remet tout à zéro
 			cboZone.SelectedIndex = -1;

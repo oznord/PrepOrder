@@ -98,7 +98,8 @@ namespace PrepOrder.BDD.Data
 					Convert.ToString(reader["codeEmplacement"]),
 					Convert.ToInt32(reader["numeroAllee"]),
 					Convert.ToInt32(reader["etage"]),
-					Convert.ToInt32(reader["numeroEmplacement"])
+					Convert.ToInt32(reader["numeroEmplacement"]),
+					Convert.ToString(reader["libelleStatut"])
 				);
 
 				elements.Add(element);

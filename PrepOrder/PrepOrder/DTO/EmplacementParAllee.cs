@@ -11,15 +11,17 @@ namespace PrepOrder.DTO
 		public int NumeroAllee { get; }
 		public int Etage { get; }
 		public int NumeroEmplacement { get; }
+		public string LibelleStatut { get; }
 
 		public EmplacementParAllee(int unIdEmplacement, string unCodeEmplacement,
-			int unNumeroAllee, int unEtage, int unNumeroEmplacement)
+			int unNumeroAllee, int unEtage, int unNumeroEmplacement, string unLibelleStatut)
 		{
 			IdEmplacement = unIdEmplacement;
 			CodeEmplacement = unCodeEmplacement;
 			NumeroAllee = unNumeroAllee;
 			Etage = unEtage;
 			NumeroEmplacement = unNumeroEmplacement;
+			LibelleStatut = unLibelleStatut;
 		}
 	}
 }
