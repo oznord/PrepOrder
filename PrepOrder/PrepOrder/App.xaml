@@ -1,9 +1,10 @@
 ﻿<Application x:Class="PrepOrder.App"
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-			 StartupUri="Views/Authentification.xaml">
+			 StartupUri="MainWindow.xaml">
 
 	<Application.Resources>
+		<!-- Ces couleurs et styles partagés évitent de redéfinir les mêmes éléments partout. -->
 		<SolidColorBrush x:Key="AccentBrush" Color="#FFD20A2E" />
 		<SolidColorBrush x:Key="SidebarBrush" Color="#FF202327" />
 		<SolidColorBrush x:Key="MutedBrush" Color="#FF737982" />

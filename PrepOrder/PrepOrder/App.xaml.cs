@@ -5,7 +5,7 @@ using System.Windows;
 namespace PrepOrder
 {
     /// <summary>
-    /// Interaction logic for App.xaml
+    /// Le démarrage de l'application est défini dans App.xaml.
     /// </summary>
     public partial class App : Application
     {

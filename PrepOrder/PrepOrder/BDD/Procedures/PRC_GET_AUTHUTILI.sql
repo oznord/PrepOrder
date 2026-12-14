@@ -26,7 +26,10 @@ BEGIN
 	SET NOCOUNT ON;
 
 
-    -- Insert statements for procedure here
-	SELECT mdp, idUtilisateur FROM UTILISATEUR WHERE login = @login
+	-- Seuls les comptes activés peuvent ouvrir une session.
+	SELECT mdp, idUtilisateur
+	FROM dbo.UTILISATEUR
+	WHERE login = @login
+	  AND actifUtilisateur = 1;
 END
 GO

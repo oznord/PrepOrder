@@ -18,5 +18,10 @@ namespace PrepOrder.Models
             this.adresse = uneAdresse;
             this.ville = uneVille;
         }
+
+        // Ces valeurs permettent notamment de proposer les magasins au responsable.
+        public int IdMagasin => idMagasin;
+        public string NomMagasin => nomMagasin;
+        public string Ville => ville;
     }
 }

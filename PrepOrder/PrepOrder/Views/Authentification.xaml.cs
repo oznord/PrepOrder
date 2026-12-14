@@ -12,6 +12,7 @@ namespace PrepOrder.Views
 {
     public partial class Authentification : Window
     {
+        // Cette classe va chercher les informations de compte dans la base.
         private readonly UtilisateurData _utilisateurData = new UtilisateurData();
 
         public Authentification()
@@ -19,6 +20,7 @@ namespace PrepOrder.Views
             InitializeComponent();
         }
 
+        // La déconnexion appelle cette méthode pour vider les champs avant une nouvelle connexion.
         public void ResetCredentials()
         {
             tb_id.Clear();
@@ -31,6 +33,7 @@ namespace PrepOrder.Views
         {
         }
 
+        // Ces deux méthodes cachent le texte d'aide dès que le champ n'est plus vide.
         private void IdentifierTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             IdentifierPlaceholder.Visibility = string.IsNullOrWhiteSpace(tb_id.Text)
@@ -55,6 +58,7 @@ namespace PrepOrder.Views
             SeConnecter();
         }
 
+        // On vérifie les identifiants, puis on ouvre l'accueil si le compte est valide.
         private async void SeConnecter()
         {
             btn_login.IsEnabled = false;
@@ -152,9 +156,10 @@ namespace PrepOrder.Views
             
         }
 
-        private void tb_mdp_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-        {
-            if (e.Key == System.Windows.Input.Key.Return)
+		// La touche Entrée lance aussi la connexion depuis l'un des champs.
+		private void tb_mdp_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+		{
+			if (e.Key == System.Windows.Input.Key.Return)
             {
                 SeConnecter();
                 e.Handled = true;

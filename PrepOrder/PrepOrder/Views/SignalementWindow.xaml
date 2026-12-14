@@ -1,4 +1,4 @@
-﻿<Window x:Class="PrepOrder.Views.SignalementWindow"
+<Window x:Class="PrepOrder.Views.SignalementWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Prep'Order — Signaler un problème"

@@ -1,0 +1,68 @@
+<UserControl x:Class="PrepOrder.Views.ResponsableGestionUtilisateurs"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="GestionUtilisateurs_Loaded">
+    <!-- L'écran sépare la liste des comptes de leur formulaire pour rendre les changements plus clairs. -->
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Style="{StaticResource Panel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0">
+                    <TextBlock Text="Comptes utilisateurs" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Content="＋ Nouveau compte" Style="{StaticResource SmallButton}" Height="30"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Click="NouveauCompte_Click" />
+                </Grid>
+                <DataGrid x:Name="ComptesDataGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource LineBrush}" Background="White" BorderThickness="0"
+                          RowBackground="White" AlternatingRowBackground="#FFF8F9FA" FontSize="11" RowHeight="34"
+                          ColumnHeaderHeight="30" SelectionChanged="CompteSelection_Changed">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding NomComplet}" Width="*" />
+                        <DataGridTextColumn Header="Identifiant" Binding="{Binding Login}" Width="*" />
+                        <DataGridTextColumn Header="Rôle" Binding="{Binding Role}" Width="*" />
+                        <DataGridTextColumn Header="Zone" Binding="{Binding Zone}" Width="*" />
+                        <DataGridCheckBoxColumn Header="Actif" Binding="{Binding Actif}" Width="55" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource Panel}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+                    <TextBlock x:Name="CompteFormTitre" Text="Nouveau compte" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Nom" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="CompteNomTextBox" Height="30" Margin="0,4,0,10" Padding="6,4" />
+                    <TextBlock Text="Prénom" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="ComptePrenomTextBox" Height="30" Margin="0,4,0,10" Padding="6,4" />
+                    <TextBlock Text="Identifiant de connexion" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="CompteLoginTextBox" Height="30" Margin="0,4,0,10" Padding="6,4" />
+                    <TextBlock Text="Mot de passe (obligatoire à la création, facultatif en modification)" TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <PasswordBox x:Name="CompteMotDePasseBox" Height="30" Margin="0,4,0,10" Padding="6,4" />
+                    <TextBlock Text="Rôle" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <ComboBox x:Name="CompteRoleComboBox" Height="30" Margin="0,4,0,10" DisplayMemberPath="LibelleRole" SelectionChanged="CompteRole_Changed" />
+                    <TextBlock Text="Zone (obligatoire pour un préparateur)" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <ComboBox x:Name="CompteZoneComboBox" Height="30" Margin="0,4,0,10" DisplayMemberPath="LibelleZone" />
+                    <CheckBox x:Name="CompteActifCheckBox" Content="Compte actif" IsChecked="True" Margin="0,2,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Enregistrer" Height="32" Padding="14,0" Background="{StaticResource AccentBrush}"
+                                Foreground="White" BorderBrush="{StaticResource AccentBrush}" Click="EnregistrerCompte_Click" />
+                        <Button x:Name="DesactiverCompteButton" Content="Désactiver" Style="{StaticResource SmallButton}"
+                                Height="32" Margin="8,0,0,0" IsEnabled="False" Click="DesactiverCompte_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="CompteStatutText" Text="Sélectionnez un compte ou créez-en un." TextWrapping="Wrap"
+                               FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>
