@@ -11,6 +11,7 @@
         Background="White"
         Loaded="Authentification_Loaded" TouchEnter="Window_TouchEnter">
     <Window.Resources>
+        <!-- Les styles donnent aux champs et au bouton de connexion leur apparence commune. -->
         <Style x:Key="CredentialInputStyle" TargetType="Control">
             <Setter Property="Height" Value="46" />
             <Setter Property="FontSize" Value="15" />
@@ -114,6 +115,7 @@
             <RowDefinition Height="40" />
         </Grid.RowDefinitions>
 
+        <!-- Le liseré rouge et le logo rappellent tout de suite la charte Intermarché. -->
         <Border Grid.Row="0" Background="#FFCC1025" />
 
         <Image Grid.Row="1" Source="pack://application:,,,/Assets/logo_Inter.png"
@@ -121,6 +123,7 @@
                HorizontalAlignment="Center" VerticalAlignment="Center"
                Stretch="Uniform" />
 
+        <!-- Les deux champs sont au centre; les textes gris disparaissent quand on saisit. -->
         <StackPanel Grid.Row="2" Width="410" VerticalAlignment="Top"
                     HorizontalAlignment="Center" Margin="0,38,0,0">
             <TextBlock Text="Identification" FontSize="28" FontWeight="SemiBold"
@@ -160,6 +163,7 @@
             <Button x:Name="btn_login" Content="Se connecter" Style="{StaticResource LoginButtonStyle}" Click="Button_Click" TouchEnter="Button_TouchEnter" />
         </StackPanel>
 
+        <!-- En bas, on rappelle que l'application est réservée au personnel autorisé. -->
         <Border Grid.Row="3" Background="#FFF2F3F5">
             <Grid Margin="18,0">
                 <TextBlock Text="ITM Logistique  /  Accès réservé au personnel habilité"

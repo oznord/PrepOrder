@@ -101,6 +101,35 @@ namespace PrepOrder.BDD.Data
 			return elements;
 		}
 
+		// Cette procedure enregistre une commande et la separe en bons par zone.
+		public async Task<int> ImporterCommandeCsvAsync(
+			string lignesXml,
+			string nomFichierCsv,
+			DateTime dateLivraisonPrevue,
+			int idMagasin,
+			int idUtilisateur,
+			CancellationToken cancellationToken = default)
+		{
+			await using SqlConnection connection =
+				await Connexion.OpenConnectionAsync(cancellationToken);
+
+			await using SqlCommand command =
+				new SqlCommand("PRC_IMPORTER_COMMANDE_CSV", connection);
+
+			command.CommandType = CommandType.StoredProcedure;
+			command.Parameters.Add("@lignesXml", SqlDbType.Xml).Value = lignesXml;
+			command.Parameters.Add("@nomFichierCsv", SqlDbType.NVarChar, 260).Value = nomFichierCsv;
+			command.Parameters.Add("@dateLivraisonPrevue", SqlDbType.DateTime).Value = dateLivraisonPrevue;
+			command.Parameters.Add("@idMagasin", SqlDbType.Int).Value = idMagasin;
+			command.Parameters.Add("@idUtilisateur", SqlDbType.Int).Value = idUtilisateur;
+
+			SqlParameter idCommande = command.Parameters.Add("@idCommande", SqlDbType.Int);
+			idCommande.Direction = ParameterDirection.Output;
+
+			await command.ExecuteNonQueryAsync(cancellationToken);
+			return Convert.ToInt32(idCommande.Value);
+		}
+
 		//Récupération des commandes du préparateur connecté (Page Préparateur)
 		public async Task<List<CommandeAssignee>> GetCommandesUtilisateurAsync(
 			int idUtilisateur,

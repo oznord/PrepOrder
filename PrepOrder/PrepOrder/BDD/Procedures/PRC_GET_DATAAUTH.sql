@@ -18,7 +18,7 @@ GO
 -- Create date: <Create Date,,>
 -- Description:	<Description,,>
 -- =============================================
-CREATE PROCEDURE PRC_GET_DATAAUTH @id int
+CREATE OR ALTER PROCEDURE PRC_GET_DATAAUTH @id int
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
@@ -26,7 +26,10 @@ BEGIN
 	SET NOCOUNT ON;
 
 
-    -- Insert statements for procedure here
-	SELECT nom, prenom, idRole, idZone FROM UTILISATEUR WHERE idUtilisateur = @id
+	-- On revérifie l'état du compte avant de créer sa session.
+	SELECT nom, prenom, idRole, idZone
+	FROM dbo.UTILISATEUR
+	WHERE idUtilisateur = @id
+	  AND actifUtilisateur = 1;
 END
 GO

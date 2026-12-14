@@ -5,6 +5,7 @@
 		Width="400" Height="180"
 		WindowStartupLocation="CenterScreen"
 		Loaded="MainWindow_Loaded">
+	<!-- Cette petite fenêtre vérifie la base avant d'ouvrir l'identification. -->
 	<Grid>
 		<Label x:Name="ConnectionStatusLabel"
 			   HorizontalAlignment="Center"

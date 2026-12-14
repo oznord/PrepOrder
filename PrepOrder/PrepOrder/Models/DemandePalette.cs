@@ -7,31 +7,26 @@ namespace PrepOrder.Models
 {
     internal class DemandePalette
     {
-        //Attributs classiques
-        private int idDemande { get; set; }
-        private DateTime dateDemande { get; set; }
-        private DateTime dateTraitement { get; set; }
-
-        //Attributs des autres classes
-        private int idUtilisateurDemande { get; set; }
-        private int? idUtilisateurTraiter { get; set; }
-        private int idStatut { get; set; }
-        private int idProduit { get; set; }
-        private int idPalette { get; set; }
+        public int IdDemande { get; }
+        public DateTime DateDemande { get; }
+        public DateTime DateTraitement { get; }
+        public int IdUtilisateurDemandeur { get; }
+        public int? IdUtilisateurCariste { get; }
+        public int IdStatut { get; }
+        public int IdProduit { get; }
+        public int IdPalette { get; }
 
         public DemandePalette(int unIdDemande, DateTime uneDateDemande, DateTime uneDateTraitement, int unIdUtilisateurDemande,
             int? unIdUtilisateurTraiter, int unIdStatut, int unIdProduit, int unIdPalette)
         {
-            this.idDemande = unIdDemande;
-            this.dateDemande = uneDateDemande;
-            this.dateTraitement = uneDateTraitement;
-            this.idUtilisateurDemande = unIdUtilisateurDemande;
-            this.idUtilisateurTraiter = unIdUtilisateurTraiter;
-            this.idStatut = unIdStatut;
-            this.idProduit = unIdProduit;
-            this.idPalette = unIdPalette;
+            IdDemande = unIdDemande;
+            DateDemande = uneDateDemande;
+            DateTraitement = uneDateTraitement;
+            IdUtilisateurDemandeur = unIdUtilisateurDemande;
+            IdUtilisateurCariste = unIdUtilisateurTraiter;
+            IdStatut = unIdStatut;
+            IdProduit = unIdProduit;
+            IdPalette = unIdPalette;
         }
-
-
     }
 }

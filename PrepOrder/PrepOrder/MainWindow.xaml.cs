@@ -15,6 +15,7 @@ namespace PrepOrder
             InitializeComponent();
         }
 
+        // MainWindow est le point d'entrée : on ouvre l'identification si la base répond.
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             try
@@ -24,9 +25,14 @@ namespace PrepOrder
                 authentification.Show();
                 Close();
             }
-            catch (SqlException)
+            catch (SqlException exception)
             {
                 ConnectionStatusLabel.Content = "La connexion à la base de données n'a pas fonctionné.";
+                MessageBox.Show(
+                    $"Impossible de se connecter à la base de données.\n\n{exception.Message}",
+                    "Connexion impossible",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -34,15 +40,14 @@ namespace PrepOrder
 			object sender,
 			RoutedEventArgs e)
 		{
-            // Action du bouton Accueil
-            return;
+			// Action du bouton Accueil
 		}
 
 		private void LogoutButton_Click(
 			object sender,
 			RoutedEventArgs e)
 		{
-			// Fermer l'application
+			// Fermer l'application complètement, pas seulement la fenêtre actuelle.
 			Application.Current.Shutdown();
 		}
 	}
