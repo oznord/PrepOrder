@@ -43,6 +43,11 @@ namespace PrepOrder.BDD.Data
                     ? (int?)null
                     : reader.GetInt32(ordinalUtilisateurCariste);
 
+				int ordinalPalette = reader.GetOrdinal("idPalette");
+				int? idPalette = reader.IsDBNull(ordinalPalette)
+					? (int?)null
+					: reader.GetInt32(ordinalPalette);
+
                 DemandePalette element = new DemandePalette(
                     reader.GetInt32(reader.GetOrdinal("idDemande")),
                     reader.GetDateTime(reader.GetOrdinal("dateDemande")),
@@ -51,7 +56,7 @@ namespace PrepOrder.BDD.Data
                     idUtilisateurCariste,
                     reader.GetInt32(reader.GetOrdinal("idStatut")),
                     reader.GetInt32(reader.GetOrdinal("idProduit")),
-                    reader.GetInt32(reader.GetOrdinal("idPalette"))
+                    idPalette
                 );
 
                 elements.Add(element);

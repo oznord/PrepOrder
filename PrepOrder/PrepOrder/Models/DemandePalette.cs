@@ -14,10 +14,10 @@ namespace PrepOrder.Models
         public int? IdUtilisateurCariste { get; }
         public int IdStatut { get; }
         public int IdProduit { get; }
-        public int IdPalette { get; }
+        public int? IdPalette { get; }
 
         public DemandePalette(int unIdDemande, DateTime uneDateDemande, DateTime uneDateTraitement, int unIdUtilisateurDemande,
-            int? unIdUtilisateurTraiter, int unIdStatut, int unIdProduit, int unIdPalette)
+            int? unIdUtilisateurTraiter, int unIdStatut, int unIdProduit, int? unIdPalette)
         {
             IdDemande = unIdDemande;
             DateDemande = uneDateDemande;
