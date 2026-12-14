@@ -480,6 +480,13 @@ namespace PrepOrder.Views
                         _importPret = false;
                         ValiderImportButton.IsEnabled = false;
                         StatutImportText.Text = $"Commande n° {idCommande} enregistrée pour {magasin.NomVille}.";
+
+                        MessageBox.Show(
+                            $"Import réussi : commande n° {idCommande} enregistrée pour {magasin.NomVille}.",
+                            "Import CSV",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+
                     }
                     catch (SqlException exception)
                     {
