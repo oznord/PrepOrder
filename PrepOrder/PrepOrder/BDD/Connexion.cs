@@ -9,8 +9,9 @@ namespace PrepOrder.BDD
         private const string DefaultConnectionString =
 			"Server=localhost;Database=prepOrder;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
 
-        //MSSQLSERVER01
-        //Autre Server pour se connecter à la BDD
+        //localhost\\MSSQLSERVER01
+        //CAMPUS47
+        //Autres Server pour se connecter à la BDD
 
         public static SqlConnection CreateConnection()
         {
