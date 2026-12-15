@@ -51,20 +51,18 @@ namespace PrepOrder.Views
 			get => _commandeSelectionnee;
 			set
 			{
-				if (ReferenceEquals(_commandeSelectionnee, value))
+				if (!ReferenceEquals(_commandeSelectionnee, value))
 				{
-					return;
-				}
+                    _commandeSelectionnee = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
 
-				_commandeSelectionnee = value;
-				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
+                    DerniersPrelevements.Clear();
 
-				DerniersPrelevements.Clear();
-
-				if (value != null)
-				{
-					_ = ChargerDetailAsync(value);
-				}
+                    if (value != null)
+                    {
+                        _ = ChargerDetailAsync(value);
+                    }
+                }
 			}
 		}
 
