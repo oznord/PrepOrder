@@ -38,7 +38,7 @@ namespace PrepOrder.Views
 		}
 
 		//Actions à réaliser lorsqu'on sélectionne une zone
-		private async void cboZone_SelectionChanged(object sender, SelectionChangedEventArgs e) 
+		private async void cboZone_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
 			// Tout ce qui dépendait de l'ancienne zone disparaît
 			cboAllee.Items.Clear();

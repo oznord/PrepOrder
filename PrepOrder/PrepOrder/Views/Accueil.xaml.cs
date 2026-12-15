@@ -133,6 +133,7 @@ namespace PrepOrder.Views
                 //btnResponsable.Visibility = (roleUser.IdRole == 1) ? Visibility.Visible : Visibility.Collapsed;
                 btnPreparateur.Visibility = (roleUser.IdRole == 3) ? Visibility.Visible : Visibility.Collapsed;
                 btnCariste.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
+                btnRacks.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 
