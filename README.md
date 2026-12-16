@@ -1,4 +1,4 @@
-﻿# Prep'Order
+# Prep'Order
  
 > Application de gestion et de suivi des préparations de commandes
  
@@ -23,13 +23,13 @@ L'application propose trois espaces distincts correspondant aux différents prof
  
 Le responsable dispose d'une interface lui permettant de gérer l'ensemble des commandes et des utilisateurs. Il peut notamment :
  
-- **Importater des commandes** depuis un fichier CSV.
+- **Importer des commandes** depuis un fichier CSV.
  
-- Consultater des commandes importées.
+- Consulter des commandes importées.
  
 - Répartir automatiquement des produits par zone (Sec, DPH, Liquide).
  
-- **Affectater des commandes** aux préparateurs selon leur zone.
+- **Affecter des commandes** aux préparateurs selon leur zone.
  
 - Suivre l'état d'avancement des préparations.
  
@@ -69,7 +69,9 @@ Il dispose notamment des fonctionnalités suivantes :
  
 | Technologie | Utilisation |
 |-------------|-------------|
-| **C#** | Langage de programmation principal |
+| **C# / .NET 10** | Langage de programmation principal et plateforme de l'application |
+| **WPF** | Création de l'application de bureau Windows |
+| **BCrypt** | Hachage des mots de passe des utilisateurs |
 | **XAML** | Création des interfaces graphiques |
 | **SQL Server** | Gestion de la base de données |
 | **SQL** | Interrogation et manipulation des données |
@@ -78,7 +80,7 @@ Il dispose notamment des fonctionnalités suivantes :
 | **Visual Studio** | Environnement de développement |
 | **Git / GitHub** | Gestion du code source et du versionnement |
  
-## Architecture et oragnisation du projet
+## Architecture et organisation du projet
  
 Le projet est organisé selon une **architecture orientée objet** afin de séparer les différentes responsabilités de l'application.
  
@@ -163,7 +165,7 @@ Ce code se décompose en trois parties :
 ### Principe général
 
 PrepOrder automatise les mises à jour de la base par trois triggers SQL Server,
-situés dans `BDD/Triggers/`. Ils prennent le relais des procédures stockées :
+situés dans `PrepOrder/PrepOrder/BDD/Triggers/`. Ils prennent le relais des procédures stockées :
 l'application enregistre une action métier (prélèvement, signalement,
 confirmation de dépose) et le trigger met à jour les données liées, sans que
 l'écran ait à enchaîner plusieurs écritures. C'est ce qui garantit la cohérence
@@ -250,7 +252,7 @@ Pour développer et exécuter le projet, les éléments suivants sont nécessair
  
 - **Visual Studio** avec la prise en charge du développement Desktop .NET
  
-- **.NET**, dans la version correspondant au projet.
+- **.NET 10**, version utilisée par le projet.
  
 - **SQL Server** pour héberger la base de données.
  
@@ -272,7 +274,7 @@ Ouvrir ensuite la solution dans **Visual Studio** afin d'accéder à l'ensemble 
  
 2. Créer la base de données PrepOrder.
  
-3. Exécuter les scripts SQL fournis dans le dossier BDD.
+3. Exécuter les scripts SQL fournis dans le dossier `PrepOrder/PrepOrder/BDD` (procédures stockées et triggers), ainsi que le script `script.sql` situé à la racine du dépôt pour la création de la base.
  
 4. Vérifier la connexion entre l'application et la base de données.
  
@@ -328,13 +330,13 @@ Le projet utilise **Git et GitHub** pour assurer le suivi des modifications et c
  
 Les principales branches utilisées sont :
  
-- **main** : branche principale contenant les versions stables et finalisées du projet.
+- **master** : branche principale contenant les versions stables et finalisées du projet.
  
-- **dev** : branche de développement regroupant les nouvelles fonctionnalités et les corrections avant leur intégration dans main.
+- **dev** : branche de développement regroupant les nouvelles fonctionnalités et les corrections avant leur intégration dans master.
  
-- **features/*** : branches dédiées au développement de nouvelles fonctionnalités. Elles sont créées à partir de dev, puis fusionnées dans `dev une fois le développement terminé.
+- **Feature/*** : branches dédiées au développement de nouvelles fonctionnalités. Elles sont créées à partir de dev, puis fusionnées dans `dev` une fois le développement terminé.
  
-- **release/*** : branches destinées à préparer une nouvelle version du projet. Elles permettent d'effectuer les dernières vérifications et corrections avant la fusion dans main et dev.
+- **release/*** : branches destinées à préparer une nouvelle version du projet. Elles permettent d'effectuer les dernières vérifications et corrections avant la fusion dans master et dev.
  
 Les modifications sont enregistrées à l'aide de **commits** décrivant les évolutions apportées.
  
@@ -346,17 +348,17 @@ git push
  
 ### Exemple de workflow
  
-1. Créer une branche features à partir de dev.
+1. Créer une branche Feature à partir de dev.
  
 2. Développer la fonctionnalité et enregistrer les modifications avec des commits.
  
-3. Fusionner la branche features dans dev après validation.
+3. Fusionner la branche Feature dans dev après validation.
  
 4. Créer une branche release lorsque le développement est suffisamment avancé.
  
 5. Effectuer les dernières vérifications et corrections.
  
-6. Fusionner la release dans main, puis dans dev.
+6. Fusionner la release dans master, puis dans dev.
  
 **Exemple de commandes Git**
  
@@ -368,20 +370,20 @@ Se placer sur la branche dev :
 - git pull origin dev
  
 Créer une branche pour une fonctionnalité :
-- git switch -c features/nom-fonctionnalite
+- git switch -c Feature/nom-fonctionnalite
  
 Enregistrer les modifications :
 - git add .
 - git commit -m "Ajout du module préparateur"
  
 Envoyer la branche sur GitHub :
-- git push -u origin features/nom-fonctionnalite
+- git push -u origin Feature/nom-fonctionnalite
  
 ## Contribution au projet
  
 Toute modification apportée au projet doit respecter les **conventions de développement** définies par l'équipe ainsi que l'organisation générale du code.
  
-Pour participer au développement, il est recommandé de récupérer la dernière version du dépôt, puis de se placer sur la branche dev afin de créer une branche features/* dédiée à la fonctionnalité souhaitée.
+Pour participer au développement, il est recommandé de récupérer la dernière version du dépôt, puis de se placer sur la branche dev afin de créer une branche Feature/* dédiée à la fonctionnalité souhaitée.
  
 Les modifications doivent être réalisées en respectant les conventions de nommage et la structure existante. Avant leur intégration, les fonctionnalités développées doivent être testées et les changements enregistrés dans des commits explicites.
  
@@ -412,27 +414,27 @@ Ce projet a été réalisé à partir du cahier des charges Prep'Order, en tenan
 ## Visualisation de l'application
  
 ### Écran d'accueil
-![Écran d'accueil de PrepOrder](Assets/screens/Accueil.png)
+![Écran d'accueil de PrepOrder](PrepOrder/PrepOrder/Assets/screens/Accueil.png)
  
 ### Authentification
-![Écran d'authentification](Assets/screens/Authentification.png)
+![Écran d'authentification](PrepOrder/PrepOrder/Assets/screens/Authentification.png)
  
 ### Interface du préparateur
-![Interface du préparateur](Assets/screens/TabPreparateur.png)
+![Interface du préparateur](PrepOrder/PrepOrder/Assets/screens/TabPreparateur.png)
  
 ### Interfaces du cariste
  
-![Gestion des palettes](Assets/screens/TabCaristePalettes.png)
+![Gestion des palettes](PrepOrder/PrepOrder/Assets/screens/TabCaristePalettes.png)
  
-![Gestion des emplacements](Assets/screens/TabCaristeEmplacements.png)
+![Gestion des emplacements](PrepOrder/PrepOrder/Assets/screens/TabCaristeEmplacements.png)
  
 ### Interfaces du responsable
  
-![Importer un fichier CSV](Assets/screens/TabResponsableImport.png)
+![Importer un fichier CSV](PrepOrder/PrepOrder/Assets/screens/TabResponsableImport.png)
  
-![Suivi des préparations](Assets/screens/TabResponsableSuivi.png)
+![Suivi des préparations](PrepOrder/PrepOrder/Assets/screens/TabResponsableSuivi.png)
  
-![Gestion des comptes](Assets/screens/TabResponsableComptes.png)
+![Gestion des comptes](PrepOrder/PrepOrder/Assets/screens/TabResponsableComptes.png)
  
 # Lien du projet
  
