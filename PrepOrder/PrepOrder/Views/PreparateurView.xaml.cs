@@ -61,9 +61,9 @@ namespace PrepOrder.Views
 			set
 			{
 				// ↓ On vérifie que la commande sélectionnée est bien une autre que celle actuellement sélectionnée
-				// ↓ pour appliquer les modifications des informations de la commande sélectionnée
+				// ↓	pour appliquer les modifications des informations de la commande sélectionnée
 				// ↓ Attention : On vérifie UNIQUEMENT que la valeur de la commande sélectionnée est différente
-				// ↓ de l'ancienne, pas qu'elle soit nulle !
+				// ↓	de l'ancienne, pas qu'elle soit nulle !
 				// ↓ Et _commandeSelectionnee représente l'ancienne commande et value celle vennant d'être sélectionnée
 				if (!ReferenceEquals(_commandeSelectionnee, value))
 				{
@@ -79,7 +79,7 @@ namespace PrepOrder.Views
                     if (value != null)
                     {
 						// Le _ active la fonction sans rien enregistrer et sans attendre le résultat. En temps
-						// normal on mettrait un await mais on est dans le set d'une propriété donc on ne peut pas
+						//	normal on mettrait un await mais on est dans le set d'une propriété donc on ne peut pas
                         _ = ChargerDetailAsync(_commandeSelectionnee);
                     }
                 }
@@ -98,104 +98,106 @@ namespace PrepOrder.Views
 		}
 
 
-		//Action du bouton "Valider le prélèvement"
+		//Validation du prélèvement
 		private async void btnValider_Click(object sender, RoutedEventArgs e)
 		{
-			if (CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne ||
-				CommandeSelectionnee.QuantitePrelevee <= 0)
+			// ↓ On vérifie que la quantité prélevée est supérieure à 0 sinon ça sert à rien
+			// ↓ On vérifie que la ligne en cours est bien sous la forme d'un objet DetailCommande
+			//		et on la met dans une variable ligne
+			if (CommandeSelectionnee?.LigneEnCours is DetailCommande ligne &&
+				CommandeSelectionnee.QuantitePrelevee > 0)
 			{
-				return;
-			}
+				try
+				{
+					//On valide le prélèvement
+					CommandeData commandeData = new CommandeData();
+					await commandeData.ValiderPrelevementAsync(
+						ligne.IdBon, ligne.IdProduit, CommandeSelectionnee.QuantitePrelevee);
 
-			try
-			{
-				CommandeData commandeData = new CommandeData();
-				await commandeData.ValiderPrelevementAsync(
-					ligne.IdBon, ligne.IdProduit, CommandeSelectionnee.QuantitePrelevee);
+					// On recharge le détail : la ligne suivante s'affiche
+					await ChargerDetailAsync(CommandeSelectionnee);
 
-				// On recharge le détail : la ligne suivante s'affiche
-				await ChargerDetailAsync(CommandeSelectionnee);
-				MessageBox.Show("Prélèvement enregistré.", "Validation",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information);
-			}
-			catch (SqlException exception)
-			{
-				MessageBox.Show(
-					$"Impossible d'enregistrer le prélèvement.\n\n{exception.Message}",
-					"Erreur de validation",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error
-				);
+					MessageBox.Show("Prélèvement enregistré.", "Validation",
+						MessageBoxButton.OK,
+						MessageBoxImage.Information);
+				}
+				catch (SqlException exception)
+				{
+					MessageBox.Show(
+						$"Impossible d'enregistrer le prélèvement.\n\n{exception.Message}",
+						"Erreur de validation",
+						MessageBoxButton.OK,
+						MessageBoxImage.Error
+					);
+				}
 			}
 		}
 
-		//Action du bouton "Signaler une rupture"
+		// Lorsque l'utilsiateur souhaite emettre un signalement
 		private async void btnSignaler_Click(object sender, RoutedEventArgs e)
 		{
-			//On évite les erreurs de type NullReferenceException
-			if (CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne ||
-				_idUtilisateurConnecte is not int idUtilisateur)
+			// On évite les erreurs de type NullReferenceException
+			if (CommandeSelectionnee?.LigneEnCours is DetailCommande ligne &&
+				_idUtilisateurConnecte is int idUtilisateur)
 			{
-				return;
-			}
-
-			SignalementWindow fenetre =
-				new SignalementWindow($"{ligne.NomProduit} · {ligne.CodeEmplacement}", ligne.IdProduit)
-
+				// On crée une instance de la fenêtre permettant de faire un signalement
+				SignalementWindow fenetre =
+					new SignalementWindow($"{ligne.NomProduit} · {ligne.CodeEmplacement}", ligne.IdProduit)
 				{
 					Owner = Window.GetWindow(this)
 				};
+				
+				// Si l'utilisateur valide le signalement
+				if (fenetre.ShowDialog() == true)
+				{
+					try
+					{
+						// On ajoute le signalement
+						CommandeData commandeData = new CommandeData();
+						await commandeData.AjouterSignalementAsync(
+							ligne.IdBon, ligne.IdProduit, idUtilisateur,
+							fenetre.TypeProbleme, fenetre.Commentaire);
 
-			if (fenetre.ShowDialog() != true)
-			{
-				return;
+						// Message de validation (affiché seulement si l'enregistrement a réussi)
+						string confirmation = fenetre.TypeProbleme == "Manquant"
+							? "Rupture signalée. Le cariste a été prévenu."
+							: "Signalement enregistré.";
+
+						MessageBox.Show(confirmation, "Signalement",
+							MessageBoxButton.OK,
+							MessageBoxImage.Information);
+					}
+					// On check si la ligne ne fait pas doublon dans la base de données, sinon on annule l'opération
+					catch (SqlException exception) when (exception.Number == 2627 || exception.Number == 2601)
+					{
+						MessageBox.Show("Cette ligne a déjà été signalée.", "Signalement existant",
+							MessageBoxButton.OK,
+							MessageBoxImage.Information);
+					}
+					// Problème divers
+					catch (SqlException exception)
+					{
+						MessageBox.Show(
+							$"Impossible d'enregistrer le signalement.\n\n{exception.Message}",
+							"Erreur de signalement",
+							MessageBoxButton.OK,
+							MessageBoxImage.Error);
+					}
+				}
 			}
-
-			try
-			{
-				CommandeData commandeData = new CommandeData();
-				await commandeData.AjouterSignalementAsync(
-					ligne.IdBon, ligne.IdProduit, idUtilisateur,
-					fenetre.TypeProbleme, fenetre.Commentaire);
-
-				// Message de validation (affiché seulement si l'enregistrement a réussi)
-				string confirmation = fenetre.TypeProbleme == "Manquant"
-					? "Rupture signalée. Le cariste a été prévenu."
-					: "Signalement enregistré.";
-
-				MessageBox.Show(confirmation, "Signalement",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information);
-			}
-			catch (SqlException exception) when (exception.Number == 2627 || exception.Number == 2601)
-			{
-				MessageBox.Show("Cette ligne a déjà été signalée.", "Signalement existant",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information);
-			}
-			catch (SqlException exception)
+			else
 			{
 				MessageBox.Show(
-					$"Impossible d'enregistrer le signalement.\n\n{exception.Message}",
-					"Erreur de signalement",
+					"Impossible de signaler : aucune ligne sélectionnée ou utilisateur non connecté.",
+					"Signalement impossible",
 					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+					MessageBoxImage.Warning);
 			}
-		}
-
-		//Action du bouton "Voir les palettes"
-		private void btnPalettes_Click(object sender, RoutedEventArgs e)
-		{
-			if (_idUtilisateurConnecte is not int idUtilisateur) return;
-
-			new PalettesDisponiblesWindow(idUtilisateur)
-			{
-				Owner = Window.GetWindow(this)
-			}.ShowDialog();
 		}
 
 		// Méthodes de chargement
+
+		// On récupère la liste des commandes assignées au préparateur connecté et correspondant à sa zone
 		public async Task ChargerCommandesAsync()
 		{
 			try
@@ -232,6 +234,7 @@ namespace PrepOrder.Views
 			}
 		}
 
+		// On récupère les détails de la commande sélectionnée pour les afficher à droite de l'interface
 		public async Task ChargerDetailAsync(CommandePresentation commande)
 		{
 			try
