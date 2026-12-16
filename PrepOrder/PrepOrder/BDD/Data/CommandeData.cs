@@ -83,7 +83,7 @@ namespace PrepOrder.BDD.Data
 					Convert.ToInt32(reader["idBon"]),
 					reader["dateDebut"] == DBNull.Value
 						? (DateTime?)null
-						: Convert.ToDateTime(reader["dateDebut"]),
+						: Convert.ToDateTime(reader["dateDebut"]),		//Si la date n'a pas de valeur (NULL), on la met null sinon on prend sa valeur
 					Convert.ToInt32(reader["quantiteDemandee"]),
 					Convert.ToInt32(reader["quantitePreparee"]),
 					Convert.ToInt32(reader["idProduit"]),

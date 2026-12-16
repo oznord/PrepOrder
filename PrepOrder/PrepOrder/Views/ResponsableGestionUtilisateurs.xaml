@@ -49,7 +49,7 @@
                     <TextBlock Text="Mot de passe (obligatoire à la création, facultatif en modification)" TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" />
                     <PasswordBox x:Name="CompteMotDePasseBox" Height="30" Margin="0,4,0,10" Padding="6,4" />
                     <TextBlock Text="Rôle" FontSize="10" Foreground="{StaticResource MutedBrush}" />
-                    <ComboBox x:Name="CompteRoleComboBox" Height="30" Margin="0,4,0,10" DisplayMemberPath="LibelleRole" SelectionChanged="CompteRole_Changed" />
+                    <ComboBox x:Name="CompteRoleComboBox" Height="30" Margin="0,4,0,10" SelectionChanged="CompteRole_Changed" />
                     <TextBlock Text="Zone (obligatoire pour un préparateur)" FontSize="10" Foreground="{StaticResource MutedBrush}" />
                     <ComboBox x:Name="CompteZoneComboBox" Height="30" Margin="0,4,0,10" DisplayMemberPath="LibelleZone" />
                     <CheckBox x:Name="CompteActifCheckBox" Content="Compte actif" IsChecked="True" Margin="0,2,0,12" />

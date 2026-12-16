@@ -11,6 +11,8 @@ namespace PrepOrder.BDD.Data
 {
     internal class BonPreparationData
     {
+        //CancellationToken permet d'annuler le processus quand on clique sur un autre élément d'une
+        //liste si le chargement du premier élément sélectionné n'est pas encore chargé'
         public async Task<List<BonPreparation>> GetAllBonsPreparationAsync(
             CancellationToken cancellationToken = default)
         {
@@ -19,11 +21,14 @@ namespace PrepOrder.BDD.Data
             await using SqlConnection connection =
                 await Connexion.OpenConnectionAsync(cancellationToken);
 
-            await using SqlCommand command =
+			//Création d'une commande s'appellant PRC_GET_BON_PREPARATION
+			await using SqlCommand command =
                 new SqlCommand("PRC_GET_BON_PREPARATION", connection);
 
+            //On indique que la commande correspond à une procédure stockée (et non une requête SQL)
             command.CommandType = CommandType.StoredProcedure;
 
+            //On exécute la commande et on récupère les résultats sous forme de lecteur de données
             await using SqlDataReader reader =
                 await command.ExecuteReaderAsync(cancellationToken);
 

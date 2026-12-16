@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,29 +6,26 @@ namespace PrepOrder.Models
 {
     internal class Zone
     {
-        // Ces propriétés sont publiques pour pouvoir afficher une zone dans les listes déroulantes.
-        public int IdZone { get; private set;  }
-        public string LibelleZone { get; private set;  }
-
+        private int idZone;
+        private string libelleZone;
 
         public Zone(int unIdZone, string unLibelleZone)
         {
-            IdZone = unIdZone;
-            LibelleZone = unLibelleZone;
+            this.idZone = unIdZone;
+            this.libelleZone = unLibelleZone;
         }
 
-        //Getters (utilisés notamment par le module Cariste)
-        public int getIdZone() { return IdZone; }
-        public string getLibelleZone() { return LibelleZone; }
+        //Getters
+        public int getIdZone() { return this.idZone; }
+        public string getLibelleZone() { return this.libelleZone; }
 
         //Setters
-        public void setIdZone(int unIdZone) { IdZone = unIdZone; }
-		public void setLibelleZone(string unLibelleZone) { LibelleZone = unLibelleZone; }
+        public void setIdZone(int unIdZone) { this.idZone = unIdZone; }
+        public void setLibelleZone(string unLibelleZone) { this.libelleZone = unLibelleZone; }
 
-
-		public override string ToString()
-		{
-			return "Zone : " + LibelleZone;
-		}
-	}
+        public override string ToString()
+        {
+            return "Zone : " + this.libelleZone;
+        }
+    }
 }

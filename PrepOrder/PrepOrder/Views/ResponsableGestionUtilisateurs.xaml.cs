@@ -33,7 +33,7 @@ namespace PrepOrder.Views
                 _zones.Clear();
                 foreach (Zone zone in zonesBase)
                 {
-                    _zones.Add(new ZoneOption { IdZone = zone.IdZone, LibelleZone = zone.LibelleZone });
+                    _zones.Add(new ZoneOption { IdZone = zone.getIdZone(), LibelleZone = zone.getLibelleZone() });
                 }
 
                 CompteRoleComboBox.ItemsSource = _roles;
@@ -97,7 +97,7 @@ namespace PrepOrder.Views
                 CompteLoginTextBox.Text = compte.Login;
                 CompteMotDePasseBox.Clear();
                 CompteActifCheckBox.IsChecked = compte.Actif;
-                CompteRoleComboBox.SelectedItem = _roles.FirstOrDefault(role => role.IdRole == compte.IdRole);
+                CompteRoleComboBox.SelectedItem = _roles.FirstOrDefault(role => role.getIdRole() == compte.IdRole);
                 CompteZoneComboBox.SelectedItem = _zones.FirstOrDefault(zone => zone.IdZone == compte.IdZone);
                 DesactiverCompteButton.IsEnabled = compte.Actif && compte.IdUtilisateur != IdActeur;
                 CompteStatutText.Text = "Laissez le mot de passe vide pour conserver le mot de passe actuel.";
@@ -109,7 +109,7 @@ namespace PrepOrder.Views
         {
             Role? role = CompteRoleComboBox.SelectedItem as Role;
             bool estPreparateur = role != null
-                && role.LibelleRole.Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);
+                && role.getLibelleRole().Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);
             CompteZoneComboBox.IsEnabled = estPreparateur;
             if (estPreparateur && CompteZoneComboBox.SelectedItem == null && _zones.Count > 0)
             {
@@ -126,7 +126,7 @@ namespace PrepOrder.Views
         {
             Role? role = CompteRoleComboBox.SelectedItem as Role;
             bool estPreparateur = role != null
-                && role.LibelleRole.Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);
+                && role.getLibelleRole().Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);
             ZoneOption? zone = CompteZoneComboBox.SelectedItem as ZoneOption;
             string motDePasse = CompteMotDePasseBox.Password;
 
@@ -150,7 +150,7 @@ namespace PrepOrder.Views
                         Prenom = ComptePrenomTextBox.Text.Trim(),
                         Login = CompteLoginTextBox.Text.Trim(),
                         Actif = CompteActifCheckBox.IsChecked == true,
-                        IdRole = role.IdRole,
+                        IdRole = role.getIdRole(),
                         IdZone = estPreparateur ? zone!.IdZone : null
                     };
                     string? hash = string.IsNullOrWhiteSpace(motDePasse)

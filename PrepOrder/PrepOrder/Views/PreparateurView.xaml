@@ -73,13 +73,6 @@
                                Foreground="{StaticResource MutedBrush}"
                                VerticalAlignment="Bottom"
                                Margin="0,0,0,9" />
-
-			<Button Content="Mettre en pause"
-                            Style="{StaticResource SmallButton}"
-                            Width="128"
-                            Height="30"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center" />
 		</Grid>
 
 		<!-- RÉSUMÉ DE LA COMMANDE SÉLECTIONNÉE -->
@@ -336,7 +329,7 @@
 
 						<StackPanel/>
 
-                        <StackPanel Grid.Column="1">
+						<StackPanel Grid.Column="1">
 							<TextBlock Text="Quantité prélevée"
 										 FontSize="9" />
 
@@ -380,13 +373,6 @@
 							</Grid>
 						</StackPanel>
 					</Grid>
-
-					<!-- Message d'aide ou de contrôle du scan -->
-					<TextBlock Grid.Row="4"
-                                       Text="{Binding CommandeSelectionnee.MessageScan}"
-                                       FontSize="9"
-                                       Foreground="{StaticResource MutedBrush}"
-                                       VerticalAlignment="Center" />
 				</Grid>
 			</Border>
 		</Grid>

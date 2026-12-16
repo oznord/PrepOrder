@@ -51,7 +51,6 @@ namespace PrepOrder.Views
 			}
 			else
 				cboAllee.IsEnabled = false;
-
 		}
 
 		//Actions à réaliser lorsqu'on sélectionne une allée

@@ -63,7 +63,7 @@ namespace PrepOrder.Views
                 _zones.Clear();
                 foreach (Zone zone in zonesBase)
                 {
-                    _zones.Add(new ZoneOption { IdZone = zone.IdZone, LibelleZone = zone.LibelleZone });
+                    _zones.Add(new ZoneOption { IdZone = zone.getIdZone(), LibelleZone = zone.getLibelleZone() });
                 }
 
                 _chargementEnCours = true;
@@ -358,9 +358,9 @@ namespace PrepOrder.Views
                 {
                     magasinsAffiches.Add(new MagasinPresentation
                     {
-                        IdMagasin = magasin.IdMagasin,
-                        NomVille = magasin.NomMagasin + " — " + magasin.Ville
-                    });
+                        IdMagasin = magasin.getIdMagasin(),
+                        NomVille = magasin.getNomMagasin() + " — " + magasin.getVille()
+					});
                 }
 
                 MagasinComboBox.ItemsSource = magasinsAffiches;
