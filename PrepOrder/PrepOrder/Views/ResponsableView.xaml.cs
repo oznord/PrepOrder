@@ -97,15 +97,27 @@ namespace PrepOrder.Views
                 try
                 {
                     List<BonSuivi> bons = await _responsableData.GetBonsAsync(zone.IdZone);
-                    BonsAffectationDataGrid.ItemsSource = bons
-                        .Where(bon => bon.IdStatut == 1 && bon.Preparateur == "Non assigné")
-                        .ToList();
+                    List<BonSuivi> bonsEnAttente = new List<BonSuivi>();
+                    foreach (BonSuivi bon in bons)
+                    {
+                        if (bon.IdStatut == 1 && bon.Preparateur == "Non assigné")
+                        {
+                            bonsEnAttente.Add(bon);
+                        }
+                    }
+
+                    BonsAffectationDataGrid.ItemsSource = bonsEnAttente;
                     AffectationPreparateurComboBox.ItemsSource = null;
                     AffectationPreparateurComboBox.IsEnabled = false;
                     AssignerBonButton.IsEnabled = false;
-                    AffectationStatutText.Text = bons.Any(bon => bon.IdStatut == 1 && bon.Preparateur == "Non assigné")
-                        ? "Choisissez un bon pour afficher les préparateurs de sa zone."
-                        : "Aucun bon en attente d'affectation dans cette zone.";
+                    if (bonsEnAttente.Count > 0)
+                    {
+                        AffectationStatutText.Text = "Choisissez un bon pour afficher les préparateurs de sa zone.";
+                    }
+                    else
+                    {
+                        AffectationStatutText.Text = "Aucun bon en attente d'affectation dans cette zone.";
+                    }
                 }
                 catch (SqlException exception)
                 {
@@ -170,14 +182,54 @@ namespace PrepOrder.Views
             try
             {
                 ZoneOption? filtre = SuiviZoneComboBox.SelectedItem as ZoneOption;
-                int? idZone = filtre == null || filtre.IdZone == 0 ? null : filtre.IdZone;
+                int? idZone;
+                if (filtre == null || filtre.IdZone == 0)
+                {
+                    idZone = null;
+                }
+                else
+                {
+                    idZone = filtre.IdZone;
+                }
+
                 List<BonSuivi> bons = await _responsableData.GetBonsAsync(idZone);
                 SuiviBonsDataGrid.ItemsSource = bons;
-                SuiviAffecterTotalText.Text = bons.Count(bon => bon.IdStatut == 1 && bon.Preparateur == "Non assigné").ToString();
-                SuiviAttenteTotalText.Text = bons.Count(bon => bon.IdStatut == 1 && bon.Preparateur != "Non assigné").ToString();
-                SuiviEnCoursTotalText.Text = bons.Count(bon => bon.IdStatut == 2).ToString();
-                SuiviProblemeTotalText.Text = bons.Count(bon => bon.IdStatut == 4).ToString();
-                SuiviTermineTotalText.Text = bons.Count(bon => bon.IdStatut == 3).ToString();
+
+                int totalAffecter = 0;
+                int totalAttente = 0;
+                int totalEnCours = 0;
+                int totalProbleme = 0;
+                int totalTermine = 0;
+
+                foreach (BonSuivi bon in bons)
+                {
+                    if (bon.IdStatut == 1 && bon.Preparateur == "Non assigné")
+                    {
+                        totalAffecter++;
+                    }
+                    else if (bon.IdStatut == 1)
+                    {
+                        totalAttente++;
+                    }
+                    else if (bon.IdStatut == 2)
+                    {
+                        totalEnCours++;
+                    }
+                    else if (bon.IdStatut == 4)
+                    {
+                        totalProbleme++;
+                    }
+                    else if (bon.IdStatut == 3)
+                    {
+                        totalTermine++;
+                    }
+                }
+
+                SuiviAffecterTotalText.Text = totalAffecter.ToString();
+                SuiviAttenteTotalText.Text = totalAttente.ToString();
+                SuiviEnCoursTotalText.Text = totalEnCours.ToString();
+                SuiviProblemeTotalText.Text = totalProbleme.ToString();
+                SuiviTermineTotalText.Text = totalTermine.ToString();
                 SuiviMajText.Text = "Mise à jour : " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.GetCultureInfo("fr-FR"));
             }
             catch (SqlException exception)
@@ -190,7 +242,7 @@ namespace PrepOrder.Views
         private async void OngletResponsable_Changed(object sender, SelectionChangedEventArgs e)
         {
             // Les sélections dans la grille et les listes remontent aussi ici; seul l'onglet lui-même nous intéresse.
-            if (ReferenceEquals(e.OriginalSource, OngletsResponsable) && IsLoaded)
+            if (sender == OngletsResponsable && IsLoaded)
             {
                 if (OngletsResponsable.SelectedIndex == 1)
                 {
@@ -227,11 +279,13 @@ namespace PrepOrder.Views
             BonSuivi? bon = bouton.DataContext as BonSuivi;
             if (bon != null)
             {
-                bool bonDejaSelectionne = BonsAffectationDataGrid.SelectedItem is BonSuivi selection
-                    && selection.IdBon == bon.IdBon;
+                BonSuivi? bonSelectionne = BonsAffectationDataGrid.SelectedItem as BonSuivi;
+                bool bonDejaSelectionne = bonSelectionne != null && bonSelectionne.IdBon == bon.IdBon;
+
                 BonsAffectationDataGrid.SelectedItem = bon;
                 BonsAffectationDataGrid.ScrollIntoView(bon);
                 AffectationStatutText.Text = $"Bon n° {bon.IdBon} sélectionné : chargement des préparateurs de la zone {bon.Zone}...";
+
                 if (bonDejaSelectionne)
                 {
                     await ChargerPreparateursBonSelectionneAsync();
