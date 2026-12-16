@@ -6,7 +6,8 @@ using PrepOrder.DTO;
 
 namespace PrepOrder.PresentationModels
 {
-	//sealed empêche les autres classes d'hériter de cette classe
+	// sealed empêche les autres classes d'hériter de cette classe
+	// Classe gérant les informations à afficher concernant la commande sélectionnée par l'utilisateur page Preparateur
 	public sealed class CommandePresentation : INotifyPropertyChanged
 	{
 		public event PropertyChangedEventHandler? PropertyChanged;
@@ -59,16 +60,12 @@ namespace PrepOrder.PresentationModels
 			}
 		}
 
-		internal void DefinirMessageScan(string message)
-		{
-			MessageScan = message;
-			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MessageScan)));
-		}
-
+		//Méthode préparant les informations pour l'interface WPF concernant la commande sélectionnéee
 		internal void AppliquerDetail(List<DetailCommande> lignes)
 		{
-			// Une ligne est validée si elle a été préparée
+			// Une ligne est validée si elle a été préparée, soit si sa quantité préparée est égale à la quantité demandée
 			Validees = lignes.Where(l => l.QuantitePreparee == l.QuantiteDemandee).ToList();
+			// On affiche une par une les lignes, si la première n'est pas totalement préparée on ne passe pas encore à la suivante
 			DetailCommande? prochaine = lignes.FirstOrDefault(l => l.QuantitePreparee < l.QuantiteDemandee);
 
 			LigneEnCours = prochaine;
@@ -86,8 +83,6 @@ namespace PrepOrder.PresentationModels
 
 				QuantiteMax = prochaine.QuantiteDemandee - prochaine.QuantitePreparee;
 				QuantitePrelevee = QuantiteMax;
-
-				MessageScan = "En attente du scan de l'article. La validation sera disponible après contrôle.";
 			}
 			else
 			{
@@ -99,8 +94,6 @@ namespace PrepOrder.PresentationModels
 
 				QuantiteMax = 0;
 				QuantitePrelevee = 0;
-
-				MessageScan = "Toutes les lignes de cette commande sont validées.";
 			}
 
 			// Chaîne vide = « toutes les propriétés ont changé »

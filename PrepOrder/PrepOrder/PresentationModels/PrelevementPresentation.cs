@@ -4,6 +4,7 @@ using System.Text;
 
 namespace PrepOrder.PresentationModels
 {
+	// Classe gérant la présentation des données des derniers prélèvements validés page Preparateur
 	public sealed class PrelevementPresentation
 	{
 		public string Heure { get; init; } = string.Empty;

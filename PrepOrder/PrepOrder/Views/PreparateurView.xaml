@@ -336,7 +336,7 @@
 
 						<StackPanel/>
 
-                        <StackPanel Grid.Column="1">
+						<StackPanel Grid.Column="1">
 							<TextBlock Text="Quantité prélevée"
 										 FontSize="9" />
 
@@ -380,13 +380,6 @@
 							</Grid>
 						</StackPanel>
 					</Grid>
-
-					<!-- Message d'aide ou de contrôle du scan -->
-					<TextBlock Grid.Row="4"
-                                       Text="{Binding CommandeSelectionnee.MessageScan}"
-                                       FontSize="9"
-                                       Foreground="{StaticResource MutedBrush}"
-                                       VerticalAlignment="Center" />
 				</Grid>
 			</Border>
 		</Grid>
