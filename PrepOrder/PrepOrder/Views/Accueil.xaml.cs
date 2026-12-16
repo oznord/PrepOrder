@@ -36,9 +36,9 @@ namespace PrepOrder.Views
             // Afficher les informations de l'utilisateur
             if (_utilisateurConnecte != null)
             {
-                string nomComplet = _utilisateurConnecte.Prenom + " " + _utilisateurConnecte.Nom;
-                string zone = "Zone #" + _utilisateurConnecte.IdZone;
-                if (!_utilisateurConnecte.IdZone.HasValue)
+                string nomComplet = _utilisateurConnecte.getPrenom() + " " + _utilisateurConnecte.getNom();
+                string zone = "Zone #" + _utilisateurConnecte.getIdZone();
+                if (!_utilisateurConnecte.getIdZone().HasValue)
                 {
                     zone = "Aucune zone associée";
                 }
@@ -46,7 +46,7 @@ namespace PrepOrder.Views
 				UserNameText.Text = nomComplet;
 				SessionUserText.Text = nomComplet;
 				AccountNameText.Text = nomComplet;
-				AccountLoginText.Text = _utilisateurConnecte.Login;
+				AccountLoginText.Text = _utilisateurConnecte.getLogin();
 				AccountZoneText.Text = zone;
 			}
 		}
@@ -99,14 +99,14 @@ namespace PrepOrder.Views
 		{
 			if (_utilisateurConnecte != null)
 			{
-				int idUtilisateur = _utilisateurConnecte.IdUtilisateur;
-				DashboardTitleText.Text = "Bonjour, " + _utilisateurConnecte.Prenom;
+				int idUtilisateur = _utilisateurConnecte.getIdUtilisateur();
+				DashboardTitleText.Text = "Bonjour, " + _utilisateurConnecte.getPrenom();
 				List<ActiviteAccueil> activites = new List<ActiviteAccueil>();
 				ResponsableData responsableData = new ResponsableData();
 				List<BonSuivi> tousLesBons = await responsableData.GetBonsAsync();
 				List<BonSuivi> bonsVisibles = tousLesBons;
 
-				if (_utilisateurConnecte.IdRole == 1)
+				if (_utilisateurConnecte.getIdRole() == 1)
 				{
 					DashboardRoleText.Text = "  /  Vue d'ensemble des préparations";
 					DashboardKpi1Title.Text = "À affecter";
@@ -118,7 +118,7 @@ namespace PrepOrder.Views
 					DashboardSummaryTitle.Text = "Gardez un œil sur les commandes";
 					DashboardSummaryText.Text = "Les compteurs et les dernières étapes affichent les bons de toutes les zones.";
 				}
-				else if (_utilisateurConnecte.IdRole == 3)
+				else if (_utilisateurConnecte.getIdRole() == 3)
 				{
 					bonsVisibles = tousLesBons.Where(bon => bon.IdUtilisateur == idUtilisateur).ToList();
 					DashboardRoleText.Text = "  /  Suivi de vos préparations";
@@ -131,14 +131,14 @@ namespace PrepOrder.Views
 					DashboardSummaryTitle.Text = "Voici votre activité de préparation";
 					DashboardSummaryText.Text = "Les bons affichés sont ceux qui vous sont affectés.";
 				}
-				else if (_utilisateurConnecte.IdRole == 2)
+				else if (_utilisateurConnecte.getIdRole() == 2)
 				{
 					List<DemandePalette> demandes = await new DemandePaletteData().GetAllDemandesPaletteAsync();
 					List<DemandePalette> demandesPourMoi = demandes
-						.Where(demande => demande.IdUtilisateurCariste == idUtilisateur)
+						.Where(demande => demande.getIdUtilisateurCariste() == idUtilisateur)
 						.ToList();
-					int demandesATraiter = demandes.Count(demande => demande.IdStatut == 5);
-					int demandesTraitees = demandesPourMoi.Count(demande => demande.DateTraitement != DateTime.MinValue);
+					int demandesATraiter = demandes.Count(demande => demande.getIdStatut() == 5);
+					int demandesTraitees = demandesPourMoi.Count(demande => demande.getDateTraitement() != DateTime.MinValue);
 
 					DashboardRoleText.Text = "  /  Suivi des demandes de palettes";
 					DashboardKpi1Title.Text = "À traiter";
@@ -148,7 +148,7 @@ namespace PrepOrder.Views
 					DashboardKpi3Title.Text = "Traitées par moi";
 					DashboardKpi3Value.Text = demandesTraitees.ToString();
 					DashboardKpi4Title.Text = "Nouvelles aujourd'hui";
-					DashboardKpi4Value.Text = demandes.Count(demande => demande.DateDemande.Date == DateTime.Today).ToString();
+					DashboardKpi4Value.Text = demandes.Count(demande => demande.getDateDemande().Date == DateTime.Today).ToString();
 					DashboardActionButton.Content = "Ouvrir l'espace Cariste";
 					DashboardActionButton.IsEnabled = true;
 					DashboardSummaryTitle.Text = "Votre suivi Cariste";
@@ -168,9 +168,9 @@ namespace PrepOrder.Views
 					DashboardActionButton.IsEnabled = false;
 				}
 
-				if (_utilisateurConnecte.IdRole != 2)
+				if (_utilisateurConnecte.getIdRole() != 2)
 				{
-					int bonsEnAttente = _utilisateurConnecte.IdRole == 3
+					int bonsEnAttente = _utilisateurConnecte.getIdRole() == 3
 						? bonsVisibles.Count(bon => bon.IdStatut == 1)
 						: bonsVisibles.Count(bon => bon.IdStatut == 1 && bon.Preparateur == "Non assigné");
 					DashboardKpi1Value.Text = bonsEnAttente.ToString();
@@ -237,25 +237,25 @@ namespace PrepOrder.Views
 		{
 			foreach (DemandePalette demande in demandes)
 			{
-				if (demande.IdStatut == 5)
+				if (demande.getIdStatut() == 5)
 				{
 					activites.Add(new ActiviteAccueil
 					{
-						Heure = demande.DateDemande,
-						Reference = "Demande n° " + demande.IdDemande,
+						Heure = demande.getDateDemande(),
+						Reference = "Demande n° " + demande.getIdDemande(),
 						Evenement = "Palette à traiter",
-						Detail = "Produit n° " + demande.IdProduit
+						Detail = "Produit n° " + demande.getIdProduit()
 					});
 				}
 
-				if (demande.IdUtilisateurCariste == idUtilisateur && demande.DateTraitement != DateTime.MinValue)
+				if (demande.getIdUtilisateurCariste() == idUtilisateur && demande.getDateTraitement() != DateTime.MinValue)
 				{
 					activites.Add(new ActiviteAccueil
 					{
-						Heure = demande.DateTraitement,
-						Reference = "Demande n° " + demande.IdDemande,
+						Heure = demande.getDateTraitement(),
+						Reference = "Demande n° " + demande.getIdDemande(),
 						Evenement = "Demande traitée",
-						Detail = "Produit n° " + demande.IdProduit
+						Detail = "Produit n° " + demande.getIdProduit()
 					});
 				}
 			}
@@ -276,15 +276,15 @@ namespace PrepOrder.Views
 
 		private void DashboardAction_Click(object sender, RoutedEventArgs e)
 		{
-			if (_utilisateurConnecte != null && _utilisateurConnecte.IdRole == 1)
+			if (_utilisateurConnecte != null && _utilisateurConnecte.getIdRole() == 1)
 			{
 				ResponsableButton_Click(sender, e);
 			}
-			else if (_utilisateurConnecte != null && _utilisateurConnecte.IdRole == 3)
+			else if (_utilisateurConnecte != null && _utilisateurConnecte.getIdRole() == 3)
 			{
 				PreparateurButton_Click(sender, e);
 			}
-			else if (_utilisateurConnecte != null && _utilisateurConnecte.IdRole == 2)
+			else if (_utilisateurConnecte != null && _utilisateurConnecte.getIdRole() == 2)
 			{
 				CaristeButton_Click(sender, e);
 			}
@@ -314,7 +314,7 @@ namespace PrepOrder.Views
             // Chercher le rôle dans la boucle
             while (i < _roles.Count && !trouve)
             {
-                if (_roles[i].IdRole == _utilisateurConnecte?.IdRole)
+                if (_roles[i].getIdRole() == _utilisateurConnecte?.getIdRole())
                 {
                     roleUser = _roles[i];
                     trouve = true;
@@ -325,8 +325,8 @@ namespace PrepOrder.Views
             // Afficher si on a trouvé
             if (roleUser != null)
             {
-                SessionRoleText.Text = roleUser.LibelleRole;
-                AccountRoleText.Text = roleUser.LibelleRole;
+                SessionRoleText.Text = roleUser.getLibelleRole();
+                AccountRoleText.Text = roleUser.getLibelleRole();
             }
         }
 
@@ -334,15 +334,15 @@ namespace PrepOrder.Views
         private async Task AfficherMenuSelon()
         {
             RoleData roleData = new RoleData();
-            Role? roleUser = await roleData.GetRoleByUserIdAsync(_utilisateurConnecte.IdUtilisateur);
+            Role? roleUser = await roleData.GetRoleByUserIdAsync(_utilisateurConnecte.getIdUtilisateur());
 
             if (roleUser != null)
             {
                 // Utiliser le libellé du rôle depuis la BDD
-                ResponsableButton.Visibility = (roleUser.IdRole == 1) ? Visibility.Visible : Visibility.Collapsed;
-                PreparateurButton.Visibility = (roleUser.IdRole == 3) ? Visibility.Visible : Visibility.Collapsed;
-                btnCariste.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
-                btnRacks.Visibility = (roleUser.IdRole == 2) ? Visibility.Visible : Visibility.Collapsed;
+                ResponsableButton.Visibility = (roleUser.getIdRole() == 1) ? Visibility.Visible : Visibility.Collapsed;
+                PreparateurButton.Visibility = (roleUser.getIdRole() == 3) ? Visibility.Visible : Visibility.Collapsed;
+                btnCariste.Visibility = (roleUser.getIdRole() == 2) ? Visibility.Visible : Visibility.Collapsed;
+                btnRacks.Visibility = (roleUser.getIdRole() == 2) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 
@@ -390,7 +390,7 @@ namespace PrepOrder.Views
 			if (_utilisateurConnecte != null)
 			{
 				DashboardContent.Visibility = Visibility.Collapsed;
-				PageContent.Content = new ResponsableView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Content = new ResponsableView(_utilisateurConnecte.getIdUtilisateur());
 				PageContent.Visibility = Visibility.Visible;
 				ActiverMenu(ResponsableButton);
 			}
@@ -403,7 +403,7 @@ namespace PrepOrder.Views
 			if (_utilisateurConnecte != null)
 			{
 				DashboardContent.Visibility = Visibility.Collapsed;
-				PageContent.Content = new PreparateurView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Content = new PreparateurView(_utilisateurConnecte.getIdUtilisateur());
 				PageContent.Visibility = Visibility.Visible;
 				ActiverMenu(PreparateurButton);
 			}
@@ -415,7 +415,7 @@ namespace PrepOrder.Views
 			if (_utilisateurConnecte is not null)
 			{
 				DashboardContent.Visibility = Visibility.Collapsed;
-				PageContent.Content = new RacksStockageView(_utilisateurConnecte.IdUtilisateur);
+				PageContent.Content = new RacksStockageView(_utilisateurConnecte.getIdUtilisateur());
 				PageContent.Visibility = Visibility.Visible;
 				ActiverMenu(btnRacks);
 			}
@@ -444,7 +444,7 @@ namespace PrepOrder.Views
             if (_utilisateurConnecte != null)
             {
                 DashboardContent.Visibility = Visibility.Collapsed;
-                PageContent.Content = new CaristeView(_utilisateurConnecte.IdUtilisateur);
+                PageContent.Content = new CaristeView(_utilisateurConnecte.getIdUtilisateur());
                 PageContent.Visibility = Visibility.Visible;
                 ActiverMenu(btnCariste);
             }
