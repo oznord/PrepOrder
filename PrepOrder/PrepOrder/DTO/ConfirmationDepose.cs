@@ -4,7 +4,7 @@ using System.Text;
 
 namespace PrepOrder.DTO
 {
-    class ConfirmationDepose
+    internal class ConfirmationDepose
     {
 		public int IdDemande { get; set; }
 		public int IdUtilisateurCariste { get; set; }

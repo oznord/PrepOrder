@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace PrepOrder.PresentationModels
+{
+	public sealed class PrelevementPresentation
+	{
+		public string Heure { get; init; } = string.Empty;
+		public string Article { get; init; } = string.Empty;
+		public string Emplacement { get; init; } = string.Empty;
+		public string Quantite { get; init; } = string.Empty;
+		public string Controle { get; init; } = string.Empty;
+	}
+}
