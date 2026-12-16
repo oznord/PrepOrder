@@ -25,14 +25,21 @@ namespace PrepOrder.Views
 	/// </summary>
 	public partial class PreparateurView : UserControl, INotifyPropertyChanged
 	{
-		private CommandePresentation? _commandeSelectionnee;
-		private int? _idUtilisateurConnecte;
+		private CommandePresentation? _commandeSelectionnee;		//On garde en mémoire la commande sélectionnée par l'utilisateur
+		private int? _idUtilisateurConnecte;                        //On garde en mémoire l'id de l'utilisateur connecté
+
+		//Variable détectant les changements de propriété pour prévenir l'interface graphique
+		public event PropertyChangedEventHandler? PropertyChanged;	
 
 		public PreparateurView(int? utilisateurConnecte)
 		{
 			InitializeComponent();
 			_idUtilisateurConnecte = utilisateurConnecte;
-			DataContext = this;
+
+			// ↓ On indique que la source des données utilisées pour alimenter l'interface graphique est l'objet PreparateurView
+			// ↓ Cela permet ensuite d'accéder à certaines propriétés de la page directement depuis le XAML avec les bindings
+			// ↓ Binding va chercher les propriétés dans DataContext
+			DataContext = this;	
 		}
 
 		private async void Preparateur_Loaded(object sender, RoutedEventArgs e)
@@ -40,32 +47,45 @@ namespace PrepOrder.Views
 			await ChargerCommandesAsync();
 		}
 
-		//ObservableCollection actualise automatiquement la ListBox
+		// ObservableCollection actualise automatiquement la ListBox (uniquement lisible {get})
 		public ObservableCollection<CommandePresentation> Commandes { get; } = new();
-
 		public ObservableCollection<PrelevementPresentation> DerniersPrelevements { get; } = new();
 
-		//On regarde quelle commande est sélectionnée pour afficher les informations propres à celle-ci
+		// Variable qui va ABRITER LA COMMANDE SELECTIONNEE par l'utilisateur
+		// get -> la variable qu'on montre
+		// set -> Met les informations à jour à chaque changement de commande sélectionnée
 		public CommandePresentation? CommandeSelectionnee
 		{
-			get => _commandeSelectionnee;
+			get => _commandeSelectionnee;           //On renvoie la valeur de _commandeSelectionnee lorsqu'on demande la valeur de CommandeSelectionnee
 			set
 			{
+				// ↓ On vérifie que la commande sélectionnée est bien une autre que celle actuellement sélectionnée
+				// ↓ pour appliquer les modifications des informations de la commande sélectionnée
+				// ↓ Attention : On vérifie UNIQUEMENT que la valeur de la commande sélectionnée est différente
+				// ↓ de l'ancienne, pas qu'elle soit nulle !
+				// ↓ Et _commandeSelectionnee représente l'ancienne commande et value celle vennant d'être sélectionnée
 				if (!ReferenceEquals(_commandeSelectionnee, value))
 				{
-                    _commandeSelectionnee = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
+                    _commandeSelectionnee = value;				//On mémorise la commande dans _commandeSelectionnee
+					
+					// Invoke déclenche un événement prévenant l'interface graphique qu'une propriété vient de changer
+					// nameof crée un objet contenant le nom de la propriété qui vient de changer
+					PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
 
-                    DerniersPrelevements.Clear();
+                    DerniersPrelevements.Clear();				//On clear les derniers prélèvements à chaque changement pour ne pas les cumuler
 
+					// On vérifie bien que la valeur de la commande n'est pas null pour charger les données d'une vraie commande
                     if (value != null)
                     {
-                        _ = ChargerDetailAsync(value);
+						// Le _ active la fonction sans rien enregistrer et sans attendre le résultat. En temps
+						// normal on mettrait un await mais on est dans le set d'une propriété donc on ne peut pas
+                        _ = ChargerDetailAsync(_commandeSelectionnee);
                     }
                 }
 			}
 		}
 
+		//Gestion de la quantité (btnMoins -> Soustraire 1 / btnPlus -> Ajouter 1)
 		private void btnMoins_Click(object sender, RoutedEventArgs e)
 		{
 			CommandeSelectionnee?.ChangerQuantite(-1);
@@ -75,9 +95,6 @@ namespace PrepOrder.Views
 		{
 			CommandeSelectionnee?.ChangerQuantite(1);
 		}
-
-
-		public event PropertyChangedEventHandler? PropertyChanged;
 
 		//sealed empêche les autres classes d'hériter de cette classe
 		public sealed class CommandePresentation : INotifyPropertyChanged
@@ -193,6 +210,8 @@ namespace PrepOrder.Views
 			public string Quantite { get; init; } = string.Empty;
 			public string Controle { get; init; } = string.Empty;
 		}
+
+		/// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		public async Task ChargerCommandesAsync()
 		{
