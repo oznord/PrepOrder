@@ -51,20 +51,18 @@ namespace PrepOrder.Views
 			get => _commandeSelectionnee;
 			set
 			{
-				if (ReferenceEquals(_commandeSelectionnee, value))
+				if (!ReferenceEquals(_commandeSelectionnee, value))
 				{
-					return;
-				}
+                    _commandeSelectionnee = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
 
-				_commandeSelectionnee = value;
-				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandeSelectionnee)));
+                    DerniersPrelevements.Clear();
 
-				DerniersPrelevements.Clear();
-
-				if (value != null)
-				{
-					_ = ChargerDetailAsync(value);
-				}
+                    if (value != null)
+                    {
+                        _ = ChargerDetailAsync(value);
+                    }
+                }
 			}
 		}
 
@@ -78,13 +76,14 @@ namespace PrepOrder.Views
 			CommandeSelectionnee?.ChangerQuantite(1);
 		}
 
+
 		public event PropertyChangedEventHandler? PropertyChanged;
 
+		//sealed empêche les autres classes d'hériter de cette classe
 		public sealed class CommandePresentation : INotifyPropertyChanged
 		{
 			public event PropertyChangedEventHandler? PropertyChanged;
 
-			// Données connues dès le chargement de la liste
 			// Données connues dès le chargement de la liste
 			public int IdCommande { get; init; }
 			public string NumeroCommande { get; init; } = string.Empty;
@@ -240,29 +239,25 @@ namespace PrepOrder.Views
 					await commandeData.GetDetailCommandeAsync(commande.IdCommande, (int)_idUtilisateurConnecte);
 
 				commande.AppliquerDetail(lignes);
-				txtCodeBarres.Clear();
-				txtCodeBarres.Focus();
 
 				// L'utilisateur a peut-être cliqué sur une autre commande pendant le chargement
-				if (!ReferenceEquals(commande, CommandeSelectionnee))
+				if (ReferenceEquals(commande, CommandeSelectionnee))
 				{
-					return;
-				}
+                    DerniersPrelevements.Clear();
 
-				DerniersPrelevements.Clear();
-
-				// 3 dernières lignes validées, la plus récente en premier
-				foreach (DetailCommande ligne in Enumerable.Reverse(commande.Validees.TakeLast(3)))
-				{
-					DerniersPrelevements.Add(new PrelevementPresentation
-					{
-						Heure = "—",
-						Article = ligne.NomProduit,
-						Emplacement = ligne.CodeEmplacement,
-						Quantite = $"{ligne.QuantitePreparee} colis",
-						Controle = ligne.QuantitePreparee == ligne.QuantiteDemandee ? "Conforme" : "Écart"
-					});
-				}
+                    // 3 dernières lignes validées, la plus récente en premier
+                    foreach (DetailCommande ligne in Enumerable.Reverse(commande.Validees.TakeLast(3)))
+                    {
+                        DerniersPrelevements.Add(new PrelevementPresentation
+                        {
+                            Heure = "—",
+                            Article = ligne.NomProduit,
+                            Emplacement = ligne.CodeEmplacement,
+                            Quantite = $"{ligne.QuantitePreparee} colis",
+                            Controle = ligne.QuantitePreparee == ligne.QuantiteDemandee ? "Conforme" : "Écart"
+                        });
+                    }
+                }
 			}
 			catch (SqlException exception)
 			{
@@ -274,29 +269,7 @@ namespace PrepOrder.Views
 			}
 		}
 
-		//Pour envoyer le code barre quand on clique sur entrée
-		private void txtCodeBarres_KeyDown(object sender, KeyEventArgs e)
-		{
-			if (e.Key != Key.Enter ||
-				CommandeSelectionnee?.LigneEnCours is not DetailCommande ligne)
-			{
-				return;
-			}
-
-			string saisi = txtCodeBarres.Text.Trim();
-
-			// Provisoire : le MCD n'a pas de code EAN, on compare à l'idProduit
-			if (saisi == ligne.IdProduit.ToString())
-			{
-				CommandeSelectionnee.DefinirMessageScan("Article conforme. Tu peux valider le prélèvement.");
-			}
-			else
-			{
-				CommandeSelectionnee.DefinirMessageScan("Code incorrect : ce n'est pas l'article attendu.");
-			}
-
-			txtCodeBarres.Clear();
-		}
+		
 
 		//Action du bouton "Valider le prélèvement"
 		private async void btnValider_Click(object sender, RoutedEventArgs e)

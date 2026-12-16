@@ -7,7 +7,7 @@ namespace PrepOrder.Models
     internal class Emplacement
     {
         //Attributs classiques
-        private int idEmplacement { get; set; }
+        private int idEmplacement;
         private int numeroAllee { get; set; }
         private int etage { get; set; }
         private int numeroEmplacement { get; set; }
@@ -25,5 +25,7 @@ namespace PrepOrder.Models
             this.idPalette = unIdPalette;
             this.idZone = unIdZone;
         }
+
+        public int getIdEmplacement() { return this.idEmplacement; }
     }
 }

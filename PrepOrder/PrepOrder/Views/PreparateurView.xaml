@@ -207,13 +207,13 @@
 										</Grid.ColumnDefinitions>
 
 										<TextBlock Text="{Binding NumeroCommande}"
-                                                           FontSize="10"
-                                                           FontWeight="SemiBold" />
+                                           FontSize="10"
+                                           FontWeight="SemiBold" />
 
 										<TextBlock Grid.Column="1"
-                                                           Text="{Binding HeureDepart}"
-                                                           FontSize="9"
-                                                           Foreground="{StaticResource AccentBrush}" />
+                                           Text="{Binding HeureDepart}"
+                                           FontSize="9"
+                                             Foreground="{StaticResource AccentBrush}" />
 									</Grid>
 
 									<!-- Magasin -->
@@ -334,46 +334,9 @@
 							<ColumnDefinition Width="245" />
 						</Grid.ColumnDefinitions>
 
-						<StackPanel>
-							<TextBlock Text="Code-barres article"
-                                               FontSize="9" />
+						<StackPanel/>
 
-							<Border BorderBrush="{StaticResource AccentBrush}"
-											BorderThickness="1"
-											Height="37"
-											Margin="0,5,18,0">
-								<Grid>
-									<TextBox x:Name="txtCodeBarres"
-												 BorderThickness="0"
-												 Background="Transparent"
-												 Padding="9,0"
-												 FontSize="10"
-												 VerticalContentAlignment="Center"
-												 KeyDown="txtCodeBarres_KeyDown" />
-
-									<!-- Texte d'aide, visible seulement quand le champ est vide -->
-									<TextBlock Text="Scanner ou saisir le code EAN..."
-												   Foreground="{StaticResource MutedBrush}"
-												   FontSize="10"
-												   Margin="11,0"
-												   VerticalAlignment="Center"
-												   IsHitTestVisible="False">
-										<TextBlock.Style>
-											<Style TargetType="TextBlock">
-												<Setter Property="Visibility" Value="Collapsed" />
-												<Style.Triggers>
-													<DataTrigger Binding="{Binding Text, ElementName=txtCodeBarres}" Value="">
-														<Setter Property="Visibility" Value="Visible" />
-													</DataTrigger>
-												</Style.Triggers>
-											</Style>
-										</TextBlock.Style>
-									</TextBlock>
-								</Grid>
-							</Border>
-						</StackPanel>
-
-						<StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1">
 							<TextBlock Text="Quantité prélevée"
 										 FontSize="9" />
 
