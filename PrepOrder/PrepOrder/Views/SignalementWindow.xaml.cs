@@ -11,10 +11,10 @@ namespace PrepOrder.Views
 	{
 		private readonly int? _idProduit;
 
-		// Ces propriétés transmettent le choix et le texte saisis à la page appelante.
+		// On convertit le choix de l'utilisateur ou on met "Autre" si c'est null
 		public string TypeProbleme =>
 			((ComboBoxItem)cboType.SelectedItem).Content.ToString() ?? "Autre";
-
+		//Si le commentaire est vide, on enregistre null, sinon on l'enregistre en supprimant les espaces au début et à la fin
 		public string? Commentaire =>
 			string.IsNullOrWhiteSpace(txtCommentaire.Text) ? null : txtCommentaire.Text.Trim();
 
@@ -25,10 +25,6 @@ namespace PrepOrder.Views
 			// On conserve l'id du produit dans la fenêtre.
 			_idProduit = idProduit;
 			txtArticle.Text = informationsProduit;
-		}
-
-		public SignalementWindow(string article) : this(article, 0)
-		{
 		}
 
 		// Fonction qui récupère la liste des palettes disponibles pour le picking au chargement de la fenêtre.
@@ -42,17 +38,19 @@ namespace PrepOrder.Views
 				{
 					txtResumePalettes.Text = "Aucune palette disponible pour ce produit.";
 					grillePalettes.ItemsSource = Array.Empty<PaletteDisponible>();
-					return;
 				}
-
-				List<PaletteDisponible> palettes =
+				else {
+					List<PaletteDisponible> palettes =
 					await paletteData.GetPalettesDisponiblesAsync(_idProduit.Value);
 
-				grillePalettes.ItemsSource = palettes;
+					// On affiche les palettes dans la grille
+					grillePalettes.ItemsSource = palettes;
 
-				txtResumePalettes.Text = palettes.Count > 0
-					? $"{palettes.Count} palette(s) disponible(s)"
-					: "Aucune palette disponible pour ce produit.";
+					// Si le nombre de palettes est > 0 on affiche le nombre sinon on affiche l'autre message
+					txtResumePalettes.Text = palettes.Count > 0
+						? $"{palettes.Count} palette(s) disponible(s)"
+						: "Aucune palette disponible pour ce produit.";
+				}
 			}
 			catch (SqlException exception)
 			{
@@ -72,10 +70,12 @@ namespace PrepOrder.Views
 					"Signalement incomplet",
 					MessageBoxButton.OK,
 					MessageBoxImage.Warning);
-				return;
 			}
-
-			DialogResult = true;
+			else
+			{
+				//Cela indique à l'utilisateur que l'utilisateur a validé
+				DialogResult = true;
+			}
 		}
 	}
 }
