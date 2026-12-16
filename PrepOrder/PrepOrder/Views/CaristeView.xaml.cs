@@ -46,61 +46,152 @@ namespace PrepOrder.Views
 		//Quand le cariste sélectionne une demande, on remplit le panneau de droite
 		private async void grilleMouvements_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
-			//Si aucune demande n'est sélectionnée (ex : liste rechargée), on vide le panneau
-			if (grilleMouvements.SelectedItem is not DemandeEnAttente demande)
+			if (grilleMouvements.SelectedItem is DemandeEnAttente demande)
 			{
-				ViderPanneau();
-				return;
+				try
+				{
+					PaletteData paletteData = new PaletteData();
+					//On récupère les palettes disponibles car elles contiennent les données qu'on souhaite afficher à droite et qu'on n'a pas encore
+					List<PaletteDisponible> palettes =
+						await paletteData.GetPalettesDisponiblesAsync(demande.IdProduit);
+
+					if (palettes.Count == 0)
+					{
+						//Aucune palette stockée pour ce produit
+						txtNumPalette.Text = "Aucune palette stockée";
+						txtEmplacementPrise.Text = "-";
+					}
+					else
+					{
+						//Les palettes sont triées par date de réception croissante : on prend donc la plus ancienne
+						PaletteDisponible palette = palettes[0];
+						//On stocke la valeur pour l'envoyer dans la procédure lors de la confirmation
+						_idPaletteSelectionnee = palette.IdPalette;
+
+						//Affichage
+						txtNumPalette.Text = "N° " + palette.IdPalette;
+						txtEmplacementPrise.Text =
+							$"A{palette.NumeroAllee:D2}_E{palette.Etage:D2}_{palette.NumeroEmplacement:D2}";
+					}
+
+					//La destination est déjà dans la demande sélectionnée
+					txtEmplacementDepose.Text = demande.CodeEmplacement;
+				}
+				catch (SqlException exception)
+				{
+					MessageBox.Show(
+						$"Impossible de récupérer la palette à descendre.\n\n{exception.Message}",
+						"Erreur de chargement de la palette",
+						MessageBoxButton.OK,
+						MessageBoxImage.Error);
+				}
 			}
 
-			try
+			//Si aucune demande n'est sélectionnée (ex : liste rechargée), on vide le panneau
+			else
 			{
-				PaletteData paletteData = new PaletteData();
-				//On récupère les palettes disponibles car elles contiennent les infos qu'on souhaite afficher à droite et qu'on a pas encore
-				List<PaletteDisponible> palettes =
-					await paletteData.GetPalettesDisponiblesAsync(demande.IdProduit);
+				ViderPanneau();
+			}
+		}
 
-				if (palettes.Count == 0)
+		// On recharge les demandes en fonction de la zone sélectionnée dans la combobox
+		private async void btnFiltrer_Click(object sender, RoutedEventArgs e)
+		{
+			await ChargerDemandesAsync();
+		}
+
+		// ↓ Lorsque le cariste confirme la dépose, on va faire plein de vérifications pour que tout soit ok,
+		// ↓	ensuite on affiche une petite fenêtre de validation pour confirmer définitivement la dépose
+		private async void btnConfirmerDepose_Click(object sender, RoutedEventArgs e)
+		{
+			// Vérification qu'une demande est bien sélectionnée
+			if (grilleMouvements.SelectedItem is DemandeEnAttente demande)
+			{
+				// Vérification qu'un cariste est bien connecté
+				if (_idUtilisateurConnecte.HasValue)
 				{
-					//Aucune palette stockée pour ce produit
-					txtNumPalette.Text = "Aucune palette stockée";
-					txtEmplacementPrise.Text = "-";
+					// Vérification qu'une palette est disponible
+					if (_idPaletteSelectionnee.HasValue)
+					{
+						// On demande confirmation avant de traiter la demande
+						MessageBoxResult resultat = MessageBox.Show(
+							"Voulez-vous confirmer la dépose de cette palette ?",
+							"Confirmation de dépose",
+							MessageBoxButton.YesNo,
+							MessageBoxImage.Question);
+
+						// Cas où l'utilisateur confirme définitivement la dépose
+						if (resultat == MessageBoxResult.Yes)
+						{
+							try
+							{
+								// Création de l'objet de la classe DTO pour l'envoyer ensuite dans la méthode exécutant la procédure
+								ConfirmationDepose confirmation = new ConfirmationDepose(
+									demande.IdDemande,
+									_idUtilisateurConnecte.Value,
+									_idPaletteSelectionnee.Value
+								);
+
+								// Appel de la méthode qui exécute la procédure SQL
+								await _demandePaletteData.ConfirmerDeposeAsync(confirmation);
+
+								MessageBox.Show(
+									"La dépose a été confirmée avec succès.",
+									"Dépose confirmée",
+									MessageBoxButton.OK,
+									MessageBoxImage.Information);
+
+								// Recharger les demandes pour retirer celle qui vient d'être traitée
+								await ChargerDemandesAsync();
+							}
+							catch (SqlException exception)
+							{
+								MessageBox.Show(
+									$"Impossible de confirmer la dépose.\n\n{exception.Message}",
+									"Erreur de confirmation",
+									MessageBoxButton.OK,
+									MessageBoxImage.Error);
+							}
+						}
+					}
+					else
+					{
+						MessageBox.Show(
+							"Aucune palette disponible pour cette demande.",
+							"Palette indisponible",
+							MessageBoxButton.OK,
+							MessageBoxImage.Warning);
+					}
 				}
 				else
 				{
-					//Les palettes sont triées par date de réception : on prend la plus ancienne
-					PaletteDisponible palette = palettes[0];
-
-					//On stocke la valeur pour l'envoyer dans la procédure lors de la confirmation
-					_idPaletteSelectionnee = palette.IdPalette;		
-
-					txtNumPalette.Text = "N° " + palette.IdPalette;
-					txtEmplacementPrise.Text =
-						$"A{palette.NumeroAllee:D2}_E{palette.Etage:D2}_{palette.NumeroEmplacement:D2}";
+					MessageBox.Show(
+						"Impossible de récupérer l'identifiant du cariste connecté.",
+						"Erreur",
+						MessageBoxButton.OK,
+						MessageBoxImage.Error);
 				}
-
-				//La destination est déjà dans la demande sélectionnée
-				txtEmplacementDepose.Text = demande.CodeEmplacement;
 			}
-			catch (SqlException exception)
+			else
 			{
 				MessageBox.Show(
-					$"Impossible de récupérer la palette à descendre.\n\n{exception.Message}",
-					"Erreur de chargement de la palette",
+					"Veuillez sélectionner une demande.",
+					"Aucune demande sélectionnée",
 					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+					MessageBoxImage.Warning);
 			}
 		}
 
 		//Remet le panneau de droite à vide
 		private void ViderPanneau()
 		{
-			_idPaletteSelectionnee = null;		//reset de la variable
+			_idPaletteSelectionnee = null;          //reset de la variable
 			txtNumPalette.Text = "-";
 			txtEmplacementPrise.Text = "-";
 			txtEmplacementDepose.Text = "-";
 		}
 
+		//On récupère les zones pour les afficher dans la combobox
 		public async Task chargerZone()
 		{
 			try
@@ -137,15 +228,17 @@ namespace PrepOrder.Views
 			{
 				// null = toutes les zones
 				int? idZone = null;
-				//Si l'élément est bien un objet Zone, on le stocke dans la variable zoneChoisie
+				// ↓ Si l'élément est bien un objet Zone, on le stocke dans la variable zoneChoisie
 				if (cboZone.SelectedItem is Zone zoneChoisie && zoneChoisie.getIdZone() != 4)
 				{
 					idZone = zoneChoisie.getIdZone();
 				}
 
+				//Récupération des demandes en attentes
 				List<DemandeEnAttente> demandes =
 					await _demandePaletteData.GetDemandesEnAttenteAsync(idZone);
 
+				// On affiche dans la grille toutes les demandes
 				grilleMouvements.ItemsSource = demandes;
 				//On sélectionne la première demande pour remplir directement le panneau
 				if (demandes.Count > 0)
@@ -162,95 +255,5 @@ namespace PrepOrder.Views
 					MessageBoxImage.Error);
 			}
 		}
-
-		//Charger les demandes avec 
-		private async void btnFiltrer_Click(object sender, RoutedEventArgs e)
-		{
-			await ChargerDemandesAsync();
-		}
-
-
-		// Action lorsque le Cariste confirme la dépose
-		private async void btnConfirmerDepose_Click(object sender, RoutedEventArgs e)
-		{
-			///////////////// VERIFS BASIQUES /////////////////
-			// Vérifier qu'une demande est sélectionnée
-			if (grilleMouvements.SelectedItem is not DemandeEnAttente demande)
-			{
-				MessageBox.Show(
-					"Veuillez sélectionner une demande.",
-					"Aucune demande sélectionnée",
-					MessageBoxButton.OK,
-					MessageBoxImage.Warning);
-				return;
-			}
-
-			// Vérifier qu'un cariste est connecté
-			if (!_idUtilisateurConnecte.HasValue)
-			{
-				MessageBox.Show(
-					"Impossible de récupérer l'identifiant du cariste connecté.",
-					"Erreur",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
-				return;
-			}
-
-			// Vérifier qu'une palette est disponible
-			if (!_idPaletteSelectionnee.HasValue)
-			{
-				MessageBox.Show(
-					"Aucune palette disponible pour cette demande.",
-					"Palette indisponible",
-					MessageBoxButton.OK,
-					MessageBoxImage.Warning);
-				return;
-			}
-
-			// Demander confirmation avant de traiter la demande
-			MessageBoxResult resultat = MessageBox.Show(
-				"Voulez-vous confirmer la dépose de cette palette ?",
-				"Confirmation de dépose",
-				MessageBoxButton.YesNo,
-				MessageBoxImage.Question);
-
-			if (resultat != MessageBoxResult.Yes)
-			{
-				return;
-			}
-			///////////////// FIN VERIFS BASIQUES /////////////////
-
-			// COEUR DE LA LOGIQUE DU BOUTON //
-			try
-			{
-				// Création de l'objet de la classe DTO pour l'envoyer ensuite dans la méthode exécutant la procédure
-				ConfirmationDepose confirmation = new ConfirmationDepose(
-					demande.IdDemande,
-					_idUtilisateurConnecte.Value,
-					_idPaletteSelectionnee.Value
-				);
-
-				// Appel de la méthode qui exécute la procédure SQL
-				await _demandePaletteData.ConfirmerDeposeAsync(confirmation);
-
-				MessageBox.Show(
-					"La dépose a été confirmée avec succès.",
-					"Dépose confirmée",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information);
-
-				// Recharger les demandes pour retirer celle qui vient d'être traitée
-				await ChargerDemandesAsync();
-			}
-			catch (SqlException exception)
-			{
-				MessageBox.Show(
-					$"Impossible de confirmer la dépose.\n\n{exception.Message}",
-					"Erreur de confirmation",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
-			}
-		}
-
 	}
 }

@@ -73,13 +73,6 @@
                                Foreground="{StaticResource MutedBrush}"
                                VerticalAlignment="Bottom"
                                Margin="0,0,0,9" />
-
-			<Button Content="Mettre en pause"
-                            Style="{StaticResource SmallButton}"
-                            Width="128"
-                            Height="30"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center" />
 		</Grid>
 
 		<!-- RÉSUMÉ DE LA COMMANDE SÉLECTIONNÉE -->
