@@ -241,25 +241,23 @@ namespace PrepOrder.Views
 				commande.AppliquerDetail(lignes);
 
 				// L'utilisateur a peut-être cliqué sur une autre commande pendant le chargement
-				if (!ReferenceEquals(commande, CommandeSelectionnee))
+				if (ReferenceEquals(commande, CommandeSelectionnee))
 				{
-					return;
-				}
+                    DerniersPrelevements.Clear();
 
-				DerniersPrelevements.Clear();
-
-				// 3 dernières lignes validées, la plus récente en premier
-				foreach (DetailCommande ligne in Enumerable.Reverse(commande.Validees.TakeLast(3)))
-				{
-					DerniersPrelevements.Add(new PrelevementPresentation
-					{
-						Heure = "—",
-						Article = ligne.NomProduit,
-						Emplacement = ligne.CodeEmplacement,
-						Quantite = $"{ligne.QuantitePreparee} colis",
-						Controle = ligne.QuantitePreparee == ligne.QuantiteDemandee ? "Conforme" : "Écart"
-					});
-				}
+                    // 3 dernières lignes validées, la plus récente en premier
+                    foreach (DetailCommande ligne in Enumerable.Reverse(commande.Validees.TakeLast(3)))
+                    {
+                        DerniersPrelevements.Add(new PrelevementPresentation
+                        {
+                            Heure = "—",
+                            Article = ligne.NomProduit,
+                            Emplacement = ligne.CodeEmplacement,
+                            Quantite = $"{ligne.QuantitePreparee} colis",
+                            Controle = ligne.QuantitePreparee == ligne.QuantiteDemandee ? "Conforme" : "Écart"
+                        });
+                    }
+                }
 			}
 			catch (SqlException exception)
 			{
