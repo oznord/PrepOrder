@@ -7,11 +7,6 @@
 
 # PrepOrder — documentation des triggers SQL Server
 
-Brouillon préparé le 14 décembre 2026 à partir de l'audit du code, pour la carte
-« Triggers SQL Server & Documentation technique ». Rien n'a été écrit dans le
-dépôt. À relire et corriger par Kylian en comparant avec les fichiers SQL avant
-de l'intégrer au livrable : les noms de tables, colonnes et identifiants de
-statuts doivent être confirmés dans le code source.
 
 ## Principe général
 
