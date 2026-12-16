@@ -63,10 +63,6 @@
 			           Foreground="{StaticResource MutedBrush}" />
 		</StackPanel>
 
-		<Button Grid.Row="0" Grid.Column="2" Content="Signaler un incident   F6"
-		        Style="{StaticResource SmallButton}" FontWeight="SemiBold"
-		        Height="34" VerticalAlignment="Center" />
-
 		<!-- ===== INDICATEURS ===== -->
 		<Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource Panel}">
 			<Grid>
