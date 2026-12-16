@@ -22,5 +22,12 @@ namespace PrepOrder.Models
         //Setters
         public void setIdRole(int unIdRole) { this.idRole = unIdRole; }
         public void setLibelleRole(string unLibelleRole) { this.libelleRole = unLibelleRole; }
+
+		//Méthodes
+		public override string ToString()
+        {
+            return this.libelleRole;
+        }
+
     }
 }
