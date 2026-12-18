@@ -463,7 +463,7 @@ namespace PrepOrder.Views
                         string texteImport = $"{_nomFichierCsv} : {_produits.Count} produits lus."
                             + (lignesIgnorees > 0 ? $" {lignesIgnorees} ligne(s) ignorée(s)." : string.Empty);
 
-                        // La lecture prépare seulement l'aperçu; l'enregistrement attend la validation de l'utilsateur.
+                        // La lecture prépare seulement l'aperçu; l'enregistrement attend la validation de l'utilisateur.
                         _importPret = true;
                         ValiderImportButton.IsEnabled = true;
                         StatutImportText.Text = $"{texteImport} Vérifiez le magasin et la date, puis cliquez sur « Valider l'import ».";
