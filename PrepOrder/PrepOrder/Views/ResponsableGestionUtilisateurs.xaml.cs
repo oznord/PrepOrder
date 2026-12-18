@@ -56,14 +56,25 @@ namespace PrepOrder.Views
         {
             List<CompteUtilisateur> comptes = await _responsableData.GetComptesAsync();
             ComptesDataGrid.ItemsSource = comptes;
+            ComptesDataGrid.SelectedItem = null;
+
             if (idSelectionner.HasValue)
             {
-                ComptesDataGrid.SelectedItem = comptes.FirstOrDefault(compte => compte.IdUtilisateur == idSelectionner.Value);
+                int i = 0;
+                bool trouve = false;
+
+                while(i < comptes.Count && !trouve)
+                {
+                    if (comptes[i].IdUtilisateur == idSelectionner.Value)
+                    {
+                        ComptesDataGrid.SelectedItem = comptes[i];
+                        trouve = true;
+                    }
+                    i++;
+                }
+
             }
-            else
-            {
-                ComptesDataGrid.SelectedItem = null;
-            }
+
         }
 
         // Ce bouton prépare un formulaire vide sans changer les comptes déjà enregistrés.
@@ -97,7 +108,7 @@ namespace PrepOrder.Views
                 CompteLoginTextBox.Text = compte.Login;
                 CompteMotDePasseBox.Clear();
                 CompteActifCheckBox.IsChecked = compte.Actif;
-                CompteRoleComboBox.SelectedItem = _roles.FirstOrDefault(role => role.getIdRole() == compte.IdRole);
+                CompteRoleComboBox.SelectedItem = _roles.FirstOrDefault(role => role.getIdRole() == compte.IdRole); // Plus court que le while pour retrouver le rôle du compte (Le fonctionnement propre est proche du foreach).
                 CompteZoneComboBox.SelectedItem = _zones.FirstOrDefault(zone => zone.IdZone == compte.IdZone);
                 DesactiverCompteButton.IsEnabled = compte.Actif && compte.IdUtilisateur != IdActeur;
                 CompteStatutText.Text = "Laissez le mot de passe vide pour conserver le mot de passe actuel.";
@@ -109,7 +120,7 @@ namespace PrepOrder.Views
         {
             Role? role = CompteRoleComboBox.SelectedItem as Role;
             bool estPreparateur = role != null
-                && role.getLibelleRole().Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);
+                && role.getLibelleRole().Trim().Equals("Préparateur", StringComparison.OrdinalIgnoreCase);  // Equals permet de comparer sans tenir compte de la casse et des espaces.
             CompteZoneComboBox.IsEnabled = estPreparateur;
             if (estPreparateur && CompteZoneComboBox.SelectedItem == null && _zones.Count > 0)
             {
