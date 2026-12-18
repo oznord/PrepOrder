@@ -465,3 +465,25 @@ Ce projet a été réalisé à partir du cahier des charges Prep'Order, en tenan
 *Identifiant* : ttoto
  
 *Mot de passe* : Test123!
+
+
+
+# Notes pour l'examen bis (Données de la BDD script.sql)
+ 
+- Profil **Preparateur** :
+ 
+*Identifiant* : hpetit
+ 
+*Mot de passe* : Test123!
+ 
+- Profil **Cariste** :
+ 
+*Identifiant* : lgirard
+ 
+*Mot de passe* : Test123!
+ 
+- Profil **Responsable** :
+ 
+*Identifiant* : smartin
+ 
+*Mot de passe* : Test123!
