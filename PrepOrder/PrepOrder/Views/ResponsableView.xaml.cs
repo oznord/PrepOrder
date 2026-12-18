@@ -203,26 +203,35 @@ namespace PrepOrder.Views
 
                 foreach (BonSuivi bon in bons)
                 {
-                    if (bon.IdStatut == 1 && bon.Preparateur == "Non assigné")
+
+                    switch(bon.IdStatut)
                     {
-                        totalAffecter++;
+                        
+                        case 1:
+                            if(bon.Preparateur == "Non assigné")
+                            {
+                                totalAffecter++;
+                            }
+                            else
+                            {
+                                totalAttente++;
+                            }
+                            break;
+
+                        case 2:
+                            totalEnCours++;
+                            break;
+
+                        case 3:
+                            totalTermine++;
+                            break;
+
+                        case 4:
+                            totalProbleme++;
+                            break;
+
                     }
-                    else if (bon.IdStatut == 1)
-                    {
-                        totalAttente++;
-                    }
-                    else if (bon.IdStatut == 2)
-                    {
-                        totalEnCours++;
-                    }
-                    else if (bon.IdStatut == 4)
-                    {
-                        totalProbleme++;
-                    }
-                    else if (bon.IdStatut == 3)
-                    {
-                        totalTermine++;
-                    }
+
                 }
 
                 SuiviAffecterTotalText.Text = totalAffecter.ToString();
@@ -345,7 +354,7 @@ namespace PrepOrder.Views
             }
         }
 
-        // Le choix des magasins passe lui aussi par la procédure de lecture existante.
+        // Le choix des magasins passe par la procédure de lecture existante.
         private async Task ChargerMagasinsAsync()
         {
             try
@@ -384,7 +393,8 @@ namespace PrepOrder.Views
             }
         }
 
-        // Le bouton ouvre le sélecteur et affiche les lignes de commande du CSV.
+        // Le bouton ouvre le sélecteur et affiche les lignes de commande du CSV
+
         private async void ImporterCsv_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog boiteDialogue = new OpenFileDialog();
@@ -453,7 +463,7 @@ namespace PrepOrder.Views
                         string texteImport = $"{_nomFichierCsv} : {_produits.Count} produits lus."
                             + (lignesIgnorees > 0 ? $" {lignesIgnorees} ligne(s) ignorée(s)." : string.Empty);
 
-                        // La lecture prépare seulement l'aperçu; l'enregistrement attend la validation du responsable.
+                        // La lecture prépare seulement l'aperçu; l'enregistrement attend la validation de l'utilsateur.
                         _importPret = true;
                         ValiderImportButton.IsEnabled = true;
                         StatutImportText.Text = $"{texteImport} Vérifiez le magasin et la date, puis cliquez sur « Valider l'import ».";

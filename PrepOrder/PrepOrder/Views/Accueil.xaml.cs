@@ -27,7 +27,7 @@ namespace PrepOrder.Views
             InitializeComponent();
             _utilisateurConnecte = utilisateurConnecte;
 
-            // Afficher la date du jour
+            // Afficher la date du jour, purement esthétique
             CultureInfo frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
             string today = DateTime.Today.ToString("dddd d MMMM yyyy", frenchCulture);
             DateDuJourText.Text = char.ToUpper(today[0], frenchCulture) + today[1..];
@@ -180,15 +180,10 @@ namespace PrepOrder.Views
 					AjouterActivitesBons(bonsVisibles, activites);
 				}
 
-				List<ActiviteAccueil> activitesRecentes = activites
-					.OrderByDescending(activite => activite.Heure)
-					.Take(8)
-					.ToList();
+				List<ActiviteAccueil> activitesRecentes = activites.OrderByDescending(activite => activite.Heure).Take(8).ToList();
 				DashboardActivitiesDataGrid.ItemsSource = activitesRecentes;
 				DashboardEmptyActivityText.Visibility = activitesRecentes.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-				DashboardActivityCountText.Text = activitesRecentes.Count == 0
-					? "Aucune mise à jour récente"
-					: activitesRecentes.Count + " activité(s) récente(s)";
+				DashboardActivityCountText.Text = activitesRecentes.Count == 0 ? "Aucune mise à jour récente" : activitesRecentes.Count + " activité(s) récente(s)";
 				string heureActualisation = DateTime.Now.ToString("HH:mm", CultureInfo.GetCultureInfo("fr-FR"));
 				DashboardUpdateText.Text = "Actualisé à " + heureActualisation;
 				DashboardFooterText.Text = "Suivi actualisé à " + heureActualisation;
@@ -323,7 +318,7 @@ namespace PrepOrder.Views
             }
 
             // Afficher si on a trouvé
-            if (roleUser != null)
+            if (roleUser != null && trouve)
             {
                 SessionRoleText.Text = roleUser.getLibelleRole();
                 AccountRoleText.Text = roleUser.getLibelleRole();

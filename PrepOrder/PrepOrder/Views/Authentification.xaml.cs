@@ -75,8 +75,7 @@ namespace PrepOrder.Views
 				}
 				else
 				{
-					(int IdUtilisateur, string HashMotDePasse)? identifiants =
-						await _utilisateurData.GetIdentifiantsAsync(login);
+					(int IdUtilisateur, string HashMotDePasse)? identifiants = await _utilisateurData.GetIdentifiantsAsync(login);
 
 					if (identifiants is null)
 					{
@@ -86,8 +85,7 @@ namespace PrepOrder.Views
 					}
 					else
 					{
-						bool motDePasseValide = BCrypt.Net.BCrypt.Verify(
-							motDePasse, identifiants.Value.HashMotDePasse);
+						bool motDePasseValide = BCrypt.Net.BCrypt.Verify(motDePasse, identifiants.Value.HashMotDePasse);
 						motDePasse = string.Empty;
 						tb_mdp.Clear();
 
